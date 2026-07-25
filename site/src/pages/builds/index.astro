@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BuildCard from '../../components/BuildCard.astro';
+import ContactBlock from '../../components/ContactBlock.astro';
+import { getBuilds } from '../../lib/content';
+
+const builds = await getBuilds();
+---
+
+<BaseLayout
+  title="Builds"
+  description="Production AI tools, each with the problem, the constraint that made it hard, and the architecture decision behind it."
+>
+  <section class="section">
+    <div class="shell">
+      <header class="page-head">
+        <p class="eyebrow">Portfolio</p>
+        <h1 class="page-head__title">Builds</h1>
+        <p class="page-head__lede">
+          Production tools I&rsquo;ve shipped. Each entry states the problem, the
+          constraint that made it interesting, and the one architecture decision
+          that mattered — plus what&rsquo;s still unfinished.
+        </p>
+      </header>
+
+      {
+        builds.length === 0 ? (
+          <div class="empty">
+            <p class="empty__line">
+              First builds are being prepared for release. Watch this space — or
+              write to me.
+            </p>
+            <ContactBlock variant="compact" />
+          </div>
+        ) : (
+          <div class="build-grid" data-reveal>
+            {builds.map((build, i) => (
+              <BuildCard build={build} index={i} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    max-width: var(--measure);
+    margin-bottom: var(--space-xl);
+  }
+  .page-head__title {
+    font-size: var(--step-3);
+    margin-top: var(--space-2xs);
+  }
+  .page-head__lede {
+    margin-top: var(--space-s);
+    color: var(--text-muted);
+    font-size: var(--step-1);
+    max-width: 58ch;
+  }
+
+  .empty {
+    border: var(--border-w) dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: var(--space-xl) var(--space-l);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    align-items: flex-start;
+  }
+  .empty__line {
+    font-size: var(--step-1);
+    color: var(--text);
+    max-width: 48ch;
+  }
+
+  .build-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-m);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] > * {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: reveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+    @keyframes reveal {
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+</style>

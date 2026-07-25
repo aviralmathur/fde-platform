@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="AM">
+  <rect width="32" height="32" rx="6" fill="#0f141b"/>
+  <circle cx="16" cy="8.5" r="2.4" fill="#4fc7bd"/>
+  <text x="16" y="24" font-family="'JetBrains Mono','SFMono-Regular',monospace"
+        font-size="13" font-weight="600" letter-spacing="0.5"
+        text-anchor="middle" fill="#d7dee7">AM</text>
+</svg>

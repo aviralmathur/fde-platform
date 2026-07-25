@@ -1,0 +1,93 @@
+---
+// Compact version-history readout for playbooks — instrument-panel styling,
+// consistent with the status badges. Renders newest-first regardless of input
+// order. Format per line: "v1.1 — added evaluation section — Mar 2026".
+interface HistoryEntry {
+  version: string;
+  date: Date;
+  note: string;
+}
+interface Props {
+  history: HistoryEntry[];
+  current: string;
+}
+const { history, current } = Astro.props;
+
+const sorted = [...history].sort((a, b) => b.date.getTime() - a.date.getTime());
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+---
+
+<aside class="vh" aria-label="Version history">
+  <p class="eyebrow vh__title">Version history</p>
+  <ol class="vh__list mono" role="list">
+    {
+      sorted.map((h) => (
+        <li class="vh__item" data-current={h.version === current ? '' : undefined}>
+          <span class="vh__ver">v{h.version}</span>
+          <span class="vh__note">{h.note}</span>
+          <span class="vh__date">{fmt(h.date)}</span>
+        </li>
+      ))
+    }
+  </ol>
+</aside>
+
+<style>
+  .vh {
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-surface);
+    padding: var(--space-s) var(--space-m);
+  }
+  .vh__title {
+    margin-bottom: var(--space-xs);
+  }
+  .vh__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    font-size: var(--step--1);
+  }
+  .vh__item {
+    display: grid;
+    grid-template-columns: 3.2rem 1fr auto;
+    gap: var(--space-s);
+    align-items: baseline;
+    padding-block: var(--space-2xs);
+  }
+  .vh__item + .vh__item {
+    border-top: 1px dashed var(--border);
+  }
+  .vh__ver {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .vh__item[data-current] .vh__ver::after {
+    content: '●';
+    margin-left: 0.4ch;
+    font-size: 0.6em;
+    vertical-align: middle;
+    color: var(--accent);
+  }
+  .vh__note {
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .vh__date {
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 34rem) {
+    .vh__item {
+      grid-template-columns: 3.2rem 1fr;
+    }
+    .vh__date {
+      grid-column: 2;
+      color: var(--text-muted);
+    }
+  }
+</style>

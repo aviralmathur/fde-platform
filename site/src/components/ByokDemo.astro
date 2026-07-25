@@ -1,0 +1,244 @@
+---
+// BYOK (bring-your-own-key) demo wrapper.
+// For builds whose live demo calls an LLM API from the browser. The visitor
+// pastes their own key; it is held in sessionStorage ONLY and sent directly to
+// the provider's API from the browser — never to any server owned by this site.
+//
+// This component owns the KEY LIFECYCLE (store / clear / gate) and exposes the
+// key to the actual demo via a documented contract:
+//   - window.byokGetKey(): string | null
+//   - the "byok:change" event on document (detail: { hasKey: boolean })
+// The embedded demo (passed via <slot />) reads the key through that contract
+// and enables/disables its own controls. When no key is present, controls are
+// DISABLED with a short explanation — not hidden.
+interface Props {
+  /** Human label for the provider, shown in the notice, e.g. "the model provider". */
+  provider?: string;
+  /** Where a visitor can create a key (informational link). */
+  providerKeysUrl?: string | null;
+  /** sessionStorage key name — vary per build if multiple demos share an origin. */
+  storageKey?: string;
+}
+const {
+  provider = "the model provider",
+  providerKeysUrl = null,
+  storageKey = 'byok_api_key',
+} = Astro.props;
+---
+
+<section class="byok" data-byok data-storage-key={storageKey} aria-label="Live demo">
+  <div class="byok__keybar">
+    <label class="byok__label eyebrow" for="byok-key">API key</label>
+    <div class="byok__row">
+      <input
+        id="byok-key"
+        class="byok__input mono"
+        type="password"
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        inputmode="text"
+        placeholder="Paste your API key to enable the demo"
+        data-byok-input
+      />
+      <button type="button" class="byok__btn byok__btn--use mono" data-byok-save>
+        Use key
+      </button>
+      <button
+        type="button"
+        class="byok__btn byok__btn--clear mono"
+        data-byok-clear
+        disabled
+      >
+        Clear key
+      </button>
+    </div>
+
+    <p class="byok__privacy mono">
+      Your key stays in your browser and is sent only to {provider}'s API.
+    </p>
+    <p class="byok__status mono" data-byok-status role="status" aria-live="polite">
+      No key set — demo controls are disabled below.
+    </p>
+    {
+      providerKeysUrl && (
+        <p class="byok__hint">
+          Don&rsquo;t have one?{' '}
+          <a href={providerKeysUrl} target="_blank" rel="noopener noreferrer">
+            Create an API key
+          </a>
+          , paste it above, and it never leaves your device except to call the API.
+        </p>
+      )
+    }
+  </div>
+
+  <div class="byok__demo" data-byok-demo>
+    <slot />
+  </div>
+</section>
+
+<script>
+  // Key lifecycle controller. Framework-free island.
+  document.querySelectorAll<HTMLElement>('[data-byok]').forEach((root) => {
+    const storageKey = root.dataset.storageKey || 'byok_api_key';
+    const input = root.querySelector<HTMLInputElement>('[data-byok-input]');
+    const saveBtn = root.querySelector<HTMLButtonElement>('[data-byok-save]');
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-byok-clear]');
+    const status = root.querySelector<HTMLElement>('[data-byok-status]');
+    const demo = root.querySelector<HTMLElement>('[data-byok-demo]');
+
+    const read = (): string | null => {
+      try {
+        return sessionStorage.getItem(storageKey);
+      } catch {
+        return null;
+      }
+    };
+
+    // Contract exposed to the embedded demo.
+    (window as any).byokGetKey = () => read();
+
+    function broadcast(hasKey: boolean) {
+      document.dispatchEvent(
+        new CustomEvent('byok:change', { detail: { hasKey } }),
+      );
+    }
+
+    function render() {
+      const key = read();
+      const hasKey = !!key && key.trim().length > 0;
+
+      if (clearBtn) clearBtn.disabled = !hasKey;
+      if (status) {
+        status.textContent = hasKey
+          ? 'Key set for this tab. It clears when you close the tab.'
+          : 'No key set — demo controls are disabled below.';
+        status.dataset.state = hasKey ? 'ok' : 'empty';
+      }
+      // Gate the demo region without hiding it.
+      if (demo) {
+        demo.setAttribute('aria-disabled', String(!hasKey));
+        demo.toggleAttribute('data-disabled', !hasKey);
+        demo
+          .querySelectorAll<HTMLInputElement | HTMLButtonElement>(
+            'input, textarea, select, button',
+          )
+          .forEach((el) => {
+            el.disabled = !hasKey;
+          });
+      }
+      broadcast(hasKey);
+    }
+
+    saveBtn?.addEventListener('click', () => {
+      const val = input?.value.trim() ?? '';
+      if (!val) return;
+      try {
+        sessionStorage.setItem(storageKey, val);
+      } catch {}
+      if (input) input.value = '';
+      render();
+    });
+
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveBtn?.click();
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      try {
+        sessionStorage.removeItem(storageKey);
+      } catch {}
+      render();
+    });
+
+    render();
+  });
+</script>
+
+<style>
+  .byok {
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-surface);
+    overflow: hidden;
+  }
+  .byok__keybar {
+    padding: var(--space-m);
+    border-bottom: var(--border-w) solid var(--border);
+    background: var(--bg-inset);
+  }
+  .byok__label {
+    display: block;
+    margin-bottom: var(--space-2xs);
+  }
+  .byok__row {
+    display: flex;
+    gap: var(--space-2xs);
+    flex-wrap: wrap;
+  }
+  .byok__input {
+    flex: 1 1 18rem;
+    min-width: 0;
+    background: var(--bg);
+    color: var(--text-strong);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-xs);
+    font-size: var(--step--1);
+  }
+  .byok__input:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+  .byok__btn {
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-s);
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text);
+  }
+  .byok__btn--use {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+  }
+  .byok__btn--use:hover {
+    filter: brightness(1.06);
+  }
+  .byok__btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .byok__privacy {
+    margin-top: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--accent);
+  }
+  .byok__status {
+    margin-top: var(--space-3xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .byok__status[data-state='ok'] {
+    color: var(--text);
+  }
+  .byok__hint {
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  .byok__demo {
+    padding: var(--space-m);
+    position: relative;
+  }
+  /* Disabled state: dimmed, not hidden. */
+  .byok__demo[data-disabled] {
+    opacity: 0.55;
+  }
+</style>

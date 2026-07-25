@@ -1,0 +1,237 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BuildCard from '../components/BuildCard.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import { getBuilds, getPlaybooks } from '../lib/content';
+
+const builds = await getBuilds();
+const playbooks = await getPlaybooks();
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+---
+
+<BaseLayout
+  title="Forward Deployed Engineer"
+  fullTitle="Aviral Mathur — Forward Deployed Engineer"
+  description="I work with CEOs and CXOs to build outcome-based AI systems that create enterprise value, and I publish how forward deployed engineering works — and why it's the career to build toward."
+>
+  <!-- Hero -->
+  <section class="section hero">
+    <div class="shell">
+      <p class="eyebrow hero__eyebrow">Aviral Mathur — Forward Deployed Engineer</p>
+      <h1 class="hero__headline">
+        I build production AI tools and publish what I learn shipping them.
+      </h1>
+      <p class="hero__support">
+        I work with CEOs and CXOs to turn AI vision into outcome-based systems
+        that create real enterprise value — and I publish how the work is done,
+        because forward deployed engineering is the career most technologists now
+        need to build toward.
+      </p>
+    </div>
+  </section>
+
+  <!-- Builds -->
+  <section class="section" id="builds">
+    <div class="shell">
+      <div class="section-head">
+        <h2 class="section-head__title">Builds</h2>
+        <a href="/builds" class="section-head__link mono">All builds →</a>
+      </div>
+
+      {
+        builds.length === 0 ? (
+          <div class="empty">
+            <p class="empty__line">
+              First builds are being prepared for release. Watch this space — or
+              write to me.
+            </p>
+            <div class="empty__contact">
+              <ContactBlock variant="compact" />
+            </div>
+          </div>
+        ) : (
+          <div class="build-grid" data-reveal>
+            {builds.map((build, i) => (
+              <BuildCard build={build} index={i} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Playbooks -->
+  <section class="section" id="playbooks">
+    <div class="shell">
+      <div class="section-head">
+        <h2 class="section-head__title">Playbooks</h2>
+        <a href="/playbooks" class="section-head__link mono">All playbooks →</a>
+      </div>
+
+      <ul class="pb-list" role="list">
+        {
+          playbooks.map((pb) => (
+            <li class="pb-item">
+              <a href={`/playbooks/${pb.id}`} class="pb-item__link">
+                <div class="pb-item__meta mono">
+                  <span class="pb-item__ver">v{pb.data.version}</span>
+                  <span class="pb-item__updated">
+                    Updated {fmt(pb.data.updated)}
+                  </span>
+                </div>
+                <h3 class="pb-item__title">{pb.data.title}</h3>
+                <span class="pb-item__cta mono">Read →</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section" id="contact">
+    <div class="shell contact-section">
+      <p class="eyebrow">Contact</p>
+      <ContactBlock variant="full" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: clamp(3.5rem, 8vw, 7rem);
+  }
+  .hero__eyebrow {
+    margin-bottom: var(--space-m);
+  }
+  .hero__headline {
+    max-width: 20ch;
+    font-size: var(--step-4);
+    line-height: 1.05;
+  }
+  .hero__support {
+    margin-top: var(--space-l);
+    max-width: 54ch;
+    font-size: var(--step-1);
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-bottom: var(--space-l);
+    padding-bottom: var(--space-s);
+    border-bottom: var(--border-w) solid var(--border);
+  }
+  .section-head__title {
+    font-size: var(--step-2);
+  }
+  .section-head__link {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .section-head__link:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Empty state — an invitation, not an apology. */
+  .empty {
+    border: var(--border-w) dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: var(--space-xl) var(--space-l);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    align-items: flex-start;
+  }
+  .empty__line {
+    font-size: var(--step-1);
+    color: var(--text);
+    max-width: 48ch;
+  }
+
+  .build-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-m);
+  }
+
+  .pb-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: var(--space-m);
+  }
+  .pb-item {
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-surface);
+    transition: border-color 0.18s ease;
+  }
+  .pb-item:hover {
+    border-color: var(--border-strong);
+  }
+  .pb-item:focus-within {
+    border-color: var(--accent);
+  }
+  .pb-item__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-m);
+    color: inherit;
+    text-decoration: none;
+    height: 100%;
+  }
+  .pb-item__link:focus-visible {
+    outline: none;
+  }
+  .pb-item__meta {
+    display: flex;
+    gap: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .pb-item__ver {
+    color: var(--accent);
+  }
+  .pb-item__title {
+    font-size: var(--step-1);
+  }
+  .pb-item__cta {
+    margin-top: auto;
+    color: var(--accent);
+    font-size: var(--step--1);
+  }
+
+  .contact-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  /* Subtle reveal on the builds grid only. Respects reduced-motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] > * {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: reveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+    @keyframes reveal {
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+</style>

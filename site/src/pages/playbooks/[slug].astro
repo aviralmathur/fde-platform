@@ -1,0 +1,88 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VersionHistory from '../../components/VersionHistory.astro';
+import { getPlaybooks } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const playbooks = await getPlaybooks();
+  return playbooks.map((pb) => ({
+    params: { slug: pb.id },
+    props: { pb },
+  }));
+}
+
+interface Props {
+  pb: CollectionEntry<'playbooks'>;
+}
+const { pb } = Astro.props;
+const { Content } = await render(pb);
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+---
+
+<BaseLayout title={pb.data.title} description={`Playbook — ${pb.data.title}`}>
+  <section class="section">
+    <div class="shell pb">
+      <a href="/playbooks" class="back mono">← Playbooks</a>
+
+      <header class="pb__head">
+        <div class="pb__meta mono">
+          <span class="pb__ver">v{pb.data.version}</span>
+          <span class="pb__updated">Updated {fmt(pb.data.updated)}</span>
+        </div>
+        <h1 class="pb__title">{pb.data.title}</h1>
+      </header>
+
+      <article class="prose pb__body">
+        <Content />
+      </article>
+
+      <div class="pb__history">
+        <VersionHistory history={pb.data.history} current={pb.data.version} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: var(--space-l);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .back:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .pb__head {
+    max-width: var(--measure);
+    padding-bottom: var(--space-l);
+    border-bottom: var(--border-w) solid var(--border);
+  }
+  .pb__meta {
+    display: flex;
+    gap: var(--space-s);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    margin-bottom: var(--space-s);
+  }
+  .pb__ver {
+    color: var(--accent);
+  }
+  .pb__title {
+    font-size: var(--step-3);
+  }
+
+  .pb__body {
+    padding-block: var(--space-l);
+  }
+
+  .pb__history {
+    max-width: var(--measure);
+    margin-top: var(--space-m);
+  }
+</style>

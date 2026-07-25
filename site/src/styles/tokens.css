@@ -1,0 +1,139 @@
+/* ===========================================================================
+   PALETTE — "Nightshift Lab"
+   ---------------------------------------------------------------------------
+   A technical notebook read under low light: cool blue-graphite paper, warm
+   off-white ink, and two instrument colours that do the signalling work —
+   a phosphor TEAL for live/active readouts and an oxidised AMBER for
+   in-progress/attention. Chosen against the three tired AI-generated defaults:
+     - NOT cream + terracotta serif (too editorial/warm)
+     - NOT near-black + a single acid-green accent (too "hacker terminal")
+     - NOT faux-broadsheet hairline layouts (too newspaper)
+   Six named values. Dark-first; the light map is a genuine daylight inversion,
+   not a tint. The two signal colours are the ONLY saturated hues on the page,
+   reserved for the instrument-readout motif (status badges, versions, dates).
+
+     graphite  #0F141B   base "paper" (dark)
+     slate     #171E27   raised surface (cards, code)
+     fog       #D7DEE7   primary ink (dark)
+     haze      #8B95A3   muted / metadata ink
+     signal    #4FC7BD   teal — live, active, links
+     ember     #E0985A   amber — in-progress, warnings
+   =========================================================================== */
+
+:root {
+  /* --- Named palette (raw) --- */
+  --c-graphite: #0f141b;
+  --c-slate: #171e27;
+  --c-fog: #d7dee7;
+  --c-haze: #8b95a3;
+  --c-signal: #4fc7bd;
+  --c-ember: #e0985a;
+
+  /* Derived neutrals for borders / faint fills, kept in the same cool family. */
+  --c-line: #263140;
+  --c-line-strong: #35435a;
+  --c-archived: #6a7381;
+
+  /* --- Semantic roles (dark is the default / dark-first) --- */
+  --bg: var(--c-graphite);
+  --bg-surface: var(--c-slate);
+  --bg-inset: #10161e;
+  --text: var(--c-fog);
+  --text-strong: #eef2f7;
+  --text-muted: var(--c-haze);
+  --border: var(--c-line);
+  --border-strong: var(--c-line-strong);
+
+  --accent: var(--c-signal);
+  --accent-warm: var(--c-ember);
+  --accent-contrast: #06201e; /* text sitting on a signal-filled chip */
+
+  --status-live: var(--c-signal);
+  --status-progress: var(--c-ember);
+  --status-archived: var(--c-archived);
+
+  --focus-ring: #7ad8cf;
+  --selection: rgba(79, 199, 189, 0.25);
+
+  /* --- Type --- */
+  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', 'Menlo',
+    monospace;
+
+  /* Fluid type scale (minor-third-ish, tuned for dense notebook reading). */
+  --step--1: clamp(0.79rem, 0.77rem + 0.1vw, 0.85rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.42rem);
+  --step-2: clamp(1.5rem, 1.36rem + 0.7vw, 1.95rem);
+  --step-3: clamp(1.9rem, 1.62rem + 1.4vw, 2.9rem);
+  --step-4: clamp(2.4rem, 1.9rem + 2.5vw, 4rem);
+
+  /* --- Spacing (tight, disciplined rhythm) --- */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2.25rem;
+  --space-xl: 3.5rem;
+  --space-2xl: 5.5rem;
+
+  /* --- Structure --- */
+  --measure: 68ch; /* prose line length */
+  --content-width: 72rem; /* page shell */
+  --radius: 6px;
+  --radius-sm: 4px;
+  --border-w: 1px;
+
+  color-scheme: dark;
+}
+
+/* --- Light map: a real daylight inversion, same six-colour identity --- */
+:root[data-theme='light'] {
+  --bg: #f5f6f4;
+  --bg-surface: #ffffff;
+  --bg-inset: #eceef0;
+  --text: #232a33;
+  --text-strong: #10161e;
+  --text-muted: #5a6472;
+  --border: #d9dde3;
+  --border-strong: #c2c8d1;
+
+  /* Signal hues darkened for AA contrast on light paper. */
+  --accent: #1f8f86;
+  --accent-warm: #b56a24;
+  --accent-contrast: #ffffff;
+
+  --status-live: #1f8f86;
+  --status-progress: #b56a24;
+  --status-archived: #6a7381;
+
+  --focus-ring: #1f8f86;
+  --selection: rgba(31, 143, 134, 0.18);
+
+  color-scheme: light;
+}
+
+/* Follow the OS when the user has not made an explicit choice. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']):not([data-theme='light']) {
+    --bg: #f5f6f4;
+    --bg-surface: #ffffff;
+    --bg-inset: #eceef0;
+    --text: #232a33;
+    --text-strong: #10161e;
+    --text-muted: #5a6472;
+    --border: #d9dde3;
+    --border-strong: #c2c8d1;
+    --accent: #1f8f86;
+    --accent-warm: #b56a24;
+    --accent-contrast: #ffffff;
+    --status-live: #1f8f86;
+    --status-progress: #b56a24;
+    --status-archived: #6a7381;
+    --focus-ring: #1f8f86;
+    --selection: rgba(31, 143, 134, 0.18);
+    color-scheme: light;
+  }
+}

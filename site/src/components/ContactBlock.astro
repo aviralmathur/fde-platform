@@ -1,0 +1,107 @@
+---
+// Contact block used site-wide (header = compact, footer + /about = full).
+// All values come from src/config.ts — the single source of truth.
+import { contact } from '../config';
+
+interface Props {
+  variant?: 'compact' | 'full';
+  class?: string;
+}
+const { variant = 'full', class: className = '' } = Astro.props;
+
+const links = [
+  { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+  { label: 'LinkedIn', value: 'in/aviralmathur', href: contact.linkedin },
+  { label: 'GitHub', value: 'aviralmathur', href: contact.github },
+];
+---
+
+<div class={`contact contact--${variant} ${className}`}>
+  {
+    variant === 'full' && (
+      <p class="contact__framing">{contact.framing}</p>
+    )
+  }
+  <ul class="contact__links mono" role="list">
+    {
+      links.map((l) => (
+        <li class="contact__item">
+          <span class="contact__key">{l.label}</span>
+          <a
+            href={l.href}
+            {...(l.href.startsWith('http')
+              ? { target: '_blank', rel: 'noopener noreferrer' }
+              : {})}
+          >
+            {l.value}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .contact__framing {
+    font-family: var(--font-body);
+    color: var(--text);
+    max-width: 46ch;
+    margin-bottom: var(--space-s);
+  }
+
+  .contact__links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    list-style: none;
+    padding: 0;
+    font-size: var(--step--1);
+  }
+
+  .contact__item {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    align-items: baseline;
+    gap: var(--space-s);
+  }
+
+  .contact__key {
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.85em;
+  }
+
+  .contact__item a {
+    color: var(--text-strong);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 1px;
+    width: max-content;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .contact__item a:hover,
+  .contact__item a:focus-visible {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Compact (header): inline row, no framing line. */
+  .contact--compact .contact__links {
+    flex-direction: row;
+    gap: var(--space-m);
+  }
+  .contact--compact .contact__item {
+    display: block;
+  }
+  .contact--compact .contact__key {
+    display: none;
+  }
+
+  @media (max-width: 34rem) {
+    .contact--compact .contact__links {
+      gap: var(--space-s);
+    }
+  }
+</style>

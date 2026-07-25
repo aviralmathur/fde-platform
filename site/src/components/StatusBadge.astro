@@ -1,0 +1,80 @@
+---
+// Instrument-readout status badge — the site's signature element.
+// A mono, uppercase readout with a lit indicator dot, tuned per status.
+// Reused verbatim across build cards, build pages, and (as a variant) elsewhere.
+interface Props {
+  status: 'live' | 'in-progress' | 'archived';
+  class?: string;
+}
+const { status, class: className = '' } = Astro.props;
+
+const LABEL: Record<Props['status'], string> = {
+  live: 'LIVE',
+  'in-progress': 'IN PROGRESS',
+  archived: 'ARCHIVED',
+};
+---
+
+<span class={`badge badge--${status} ${className}`} data-status={status}>
+  <span class="badge__dot" aria-hidden="true"></span>
+  <span class="badge__label">{LABEL[status]}</span>
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5ch;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    padding: 0.4em 0.6em;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--badge-color);
+    color: var(--badge-color);
+    background: color-mix(in srgb, var(--badge-color) 9%, transparent);
+    white-space: nowrap;
+  }
+
+  .badge--live {
+    --badge-color: var(--status-live);
+  }
+  .badge--in-progress {
+    --badge-color: var(--status-progress);
+  }
+  .badge--archived {
+    --badge-color: var(--status-archived);
+  }
+
+  .badge__dot {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--badge-color);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--badge-color) 70%, transparent);
+    flex: none;
+  }
+
+  /* Only the LIVE readout pulses — a lit instrument. Others hold steady. */
+  .badge--live .badge__dot {
+    animation: pulse 2.4s ease-out infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--badge-color) 55%, transparent);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--badge-color) 0%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .badge--live .badge__dot {
+      animation: none;
+    }
+  }
+</style>

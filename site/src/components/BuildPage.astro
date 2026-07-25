@@ -1,0 +1,245 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  build: CollectionEntry<'builds'>;
+}
+const { build } = Astro.props;
+const { data } = build;
+
+const dateLabel = data.date.toLocaleDateString('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+
+const PROVENANCE =
+  'Built independently on personal time and infrastructure. Uses no client material or data.';
+---
+
+<article class="build">
+  <!-- Title + status badge -->
+  <header class="build__head">
+    <div class="build__badges">
+      <StatusBadge status={data.status} />
+      <time class="build__date mono" datetime={data.date.toISOString()}
+        >{dateLabel}</time
+      >
+    </div>
+    <h1 class="build__title">{data.title}</h1>
+    <!-- Summary -->
+    <p class="build__summary">{data.summary}</p>
+  </header>
+
+  <div class="build__body">
+    <!-- Problem -->
+    <section class="build__field">
+      <h2 class="eyebrow build__field-label">Problem</h2>
+      <p>{data.problem}</p>
+    </section>
+
+    <!-- Constraint -->
+    <section class="build__field">
+      <h2 class="eyebrow build__field-label">Constraint</h2>
+      <p>{data.constraint}</p>
+    </section>
+
+    <!-- Architecture decision -->
+    <section class="build__field">
+      <h2 class="eyebrow build__field-label">Architecture decision</h2>
+      <p>{data.architecture}</p>
+    </section>
+
+    <!-- Extended notes (optional MDX body) -->
+    {
+      build.body?.trim() && (
+        <section class="build__field build__notes prose">
+          <h2 class="eyebrow build__field-label">Notes</h2>
+          <slot />
+        </section>
+      )
+    }
+
+    <!-- Live demo -->
+    {
+      data.demoUrl && (
+        <section class="build__field build__demo">
+          <h2 class="eyebrow build__field-label">Live demo</h2>
+          {data.byok && (
+            <p class="build__byok mono">
+              This demo runs on your own API key. Your key stays in your browser
+              and is sent only to the provider&rsquo;s API — never to this site.
+            </p>
+          )}
+          <a
+            class="build__demo-btn mono"
+            href={data.demoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open demo ↗
+          </a>
+          <span class="build__demo-url mono">{data.demoUrl}</span>
+        </section>
+      )
+    }
+
+    <!-- Repo link -->
+    {
+      data.repoUrl && (
+        <section class="build__field">
+          <h2 class="eyebrow build__field-label">Source</h2>
+          <a
+            class="build__repo mono"
+            href={data.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {data.repoUrl.replace(/^https?:\/\//, '')} ↗
+          </a>
+        </section>
+      )
+    }
+
+    <!-- Still unfinished -->
+    {
+      data.unfinished.length > 0 && (
+        <section class="build__field build__unfinished">
+          <h2 class="eyebrow build__field-label">Still unfinished</h2>
+          <ul class="build__unfinished-list" role="list">
+            {data.unfinished.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+
+  <!-- Provenance (fixed footer text on every build page) -->
+  <footer class="build__provenance mono">{PROVENANCE}</footer>
+</article>
+
+<style>
+  .build {
+    max-width: var(--measure);
+  }
+  .build__head {
+    padding-bottom: var(--space-l);
+    border-bottom: var(--border-w) solid var(--border);
+  }
+  .build__badges {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin-bottom: var(--space-s);
+  }
+  .build__date {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .build__title {
+    font-size: var(--step-3);
+  }
+  .build__summary {
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .build__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    padding-block: var(--space-l);
+  }
+
+  .build__field-label {
+    margin-bottom: var(--space-2xs);
+  }
+  .build__field p {
+    color: var(--text);
+  }
+
+  .build__notes {
+    max-width: none;
+  }
+
+  /* Demo block */
+  .build__demo {
+    background: var(--bg-surface);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-m);
+  }
+  .build__byok {
+    font-size: var(--step--1);
+    color: var(--accent);
+    margin-bottom: var(--space-s);
+    max-width: 60ch;
+  }
+  .build__demo-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-m);
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+  .build__demo-btn:hover {
+    filter: brightness(1.06);
+    text-decoration: none;
+  }
+  .build__demo-url {
+    display: block;
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .build__repo {
+    color: var(--text-strong);
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .build__repo:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    text-decoration: none;
+  }
+
+  .build__unfinished-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .build__unfinished-list li {
+    position: relative;
+    padding-left: 1.4em;
+    color: var(--text);
+  }
+  .build__unfinished-list li::before {
+    content: '△';
+    position: absolute;
+    left: 0;
+    color: var(--accent-warm);
+    font-size: 0.8em;
+    top: 0.15em;
+  }
+
+  .build__provenance {
+    margin-top: var(--space-l);
+    padding-top: var(--space-m);
+    border-top: var(--border-w) solid var(--border);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+</style>

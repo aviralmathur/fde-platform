@@ -1,0 +1,63 @@
+---
+import { site } from '../config';
+import ContactBlock from './ContactBlock.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="shell site-footer__inner">
+    <div class="site-footer__contact">
+      <p class="eyebrow">Contact</p>
+      <ContactBlock variant="full" />
+    </div>
+
+    <div class="site-footer__meta mono">
+      <p class="site-footer__ident">{site.name} · {site.role}</p>
+      <p class="site-footer__loc">{site.location}</p>
+      <p class="site-footer__colophon">
+        Built with Astro. Static, no cookies, no trackers.
+      </p>
+      <p class="site-footer__copy">© {year}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: var(--border-w) solid var(--border);
+    background: var(--bg-surface);
+    margin-top: var(--space-2xl);
+  }
+  .site-footer__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-xl);
+    padding-block: var(--space-xl);
+  }
+
+  .site-footer__meta {
+    text-align: right;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+  .site-footer__ident {
+    color: var(--text);
+  }
+  .site-footer__colophon {
+    margin-top: var(--space-2xs);
+  }
+
+  @media (max-width: 46rem) {
+    .site-footer__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-l);
+    }
+    .site-footer__meta {
+      text-align: left;
+    }
+  }
+</style>

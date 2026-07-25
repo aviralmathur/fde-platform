@@ -1,0 +1,20 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# generated types
+*.tsbuildinfo
+
+# env / secrets
+.env
+.env.production
+
+# editor / OS
+.DS_Store
+.vscode/
+
+.vercel
+.env*

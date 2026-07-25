@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Not found" description="This page does not exist.">
+  <section class="section">
+    <div class="shell nf">
+      <p class="eyebrow mono">HTTP 404</p>
+      <h1 class="nf__title">No signal here.</h1>
+      <p class="nf__body">
+        That page doesn&rsquo;t exist — or hasn&rsquo;t shipped yet.
+      </p>
+      <nav class="nf__links mono" aria-label="Recovery">
+        <a href="/">Home</a>
+        <a href="/builds">Builds</a>
+        <a href="/playbooks">Playbooks</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    max-width: var(--measure);
+    padding-block: var(--space-xl);
+  }
+  .nf__title {
+    font-size: var(--step-3);
+    margin-top: var(--space-s);
+  }
+  .nf__body {
+    margin-top: var(--space-s);
+    color: var(--text-muted);
+    font-size: var(--step-1);
+  }
+  .nf__links {
+    margin-top: var(--space-l);
+    display: flex;
+    gap: var(--space-m);
+    flex-wrap: wrap;
+    font-size: var(--step--1);
+  }
+</style>

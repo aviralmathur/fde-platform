@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import { site } from '../config';
+---
+
+<BaseLayout
+  title="About"
+  description="Forward Deployed Engineer, ex-BCG and former Chief AI Officer at HD Media. I work with CEOs and CXOs to build outcome-based AI systems, and write about the forward deployed engineering career. Based in Delhi NCR."
+>
+  <section class="section">
+    <div class="shell about">
+      <header class="page-head about__id">
+        <img
+          class="about__photo"
+          src="/aviral.jpg"
+          width="112"
+          height="112"
+          alt={`${site.name}, ${site.role}`}
+          decoding="async"
+        />
+        <div class="about__id-text">
+          <p class="eyebrow">About</p>
+          <h1 class="page-head__title">{site.name}</h1>
+          <p class="about__role mono">{site.role}</p>
+        </div>
+      </header>
+
+      <div class="about__grid">
+        <div class="about__bio prose">
+          <p>
+            I&rsquo;m a Forward Deployed Engineer. I work with enterprises —
+            usually directly with CEOs and CXOs — to turn an AI vision into systems
+            that ship and create real value. My focus is outcomes, not deliverables:
+            the work is judged by the value it moves for the business, not by the
+            artifacts it produces.
+          </p>
+          <p>
+            Before this I advised chief executives at BCG, and I was Chief AI Officer
+            at HD Media, where I built the company&rsquo;s entire AI stack and drove
+            real bottom-line impact. So I&rsquo;ve worked the problem
+            from both sides of the table — the boardroom where the vision is set, and
+            the codebase where it either ships or it doesn&rsquo;t.
+          </p>
+          <p>
+            I&rsquo;m based in Delhi NCR. I build tools in the open and publish the
+            playbooks as I go — partly to think clearly, partly so the next person
+            building toward this work starts a few steps ahead.
+          </p>
+        </div>
+
+        <aside class="about__contact">
+          <p class="eyebrow">Contact</p>
+          <ContactBlock variant="full" />
+        </aside>
+      </div>
+
+      <div class="about__thesis">
+        <p class="eyebrow">Why this exists</p>
+        <div class="about__thesis-body prose">
+          <p>
+            I built this platform because there&rsquo;s a gap almost no one is naming:
+            becoming a forward deployed engineer isn&rsquo;t an incremental skill
+            upgrade — it&rsquo;s a fundamental transformation in how a technologist
+            works. The traditional IT model — take a spec, hand back a deliverable,
+            own none of the outcome — trains exactly the wrong instincts for this
+            work. For anyone trying to build an FDE career, that model isn&rsquo;t
+            just unhelpful; it&rsquo;s detrimental.
+          </p>
+          <p>
+            And as AI gets more capable, I don&rsquo;t believe there&rsquo;s a
+            durable technology career for most people that isn&rsquo;t some form of
+            forward deployed engineering: sitting with the problem, owning the
+            outcome, shipping the thing. That&rsquo;s the path I think most people in
+            technology now need to build toward — and almost no one is telling them
+            so.
+          </p>
+          <p>
+            This site is my attempt to fix that. The <a href="/builds">builds</a> show
+            what the work actually looks like. The <a href="/playbooks">playbooks</a>
+            {' '}lay out how the role works and how to grow into it. Both are here for
+            the person deciding whether to make the change.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    margin-bottom: var(--space-xl);
+  }
+  .page-head__title {
+    font-size: var(--step-3);
+    margin-top: var(--space-2xs);
+  }
+
+  .about__id {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+  }
+  .about__photo {
+    width: 112px;
+    height: 112px;
+    flex: none;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+  }
+  .about__role {
+    font-size: var(--step--1);
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    margin-top: var(--space-3xs);
+  }
+
+  @media (max-width: 30rem) {
+    .about__id {
+      gap: var(--space-s);
+    }
+    .about__photo {
+      width: 84px;
+      height: 84px;
+    }
+  }
+
+  .about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  .about__bio {
+    font-size: var(--step-1);
+  }
+  .about__bio > * + * {
+    margin-top: var(--space-m);
+  }
+
+  .about__contact {
+    position: sticky;
+    top: 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-surface);
+  }
+
+  .about__thesis {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-l);
+    border-top: var(--border-w) solid var(--border);
+    max-width: var(--measure);
+  }
+  .about__thesis-body {
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+  }
+  .about__thesis-body > * + * {
+    margin-top: var(--space-m);
+  }
+
+  @media (max-width: 52rem) {
+    .about__grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-xl);
+    }
+    .about__contact {
+      position: static;
+    }
+  }
+</style>
