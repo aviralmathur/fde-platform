@@ -36,5 +36,9 @@ services:
         value: af_heart
       - key: APP_URL
         value: https://fdefieldguide.com
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFY_EMAIL
+        value: aviral.mathur@gmail.com
       # - key: MESSAGES_FILE
       #   value: /data/messages.json

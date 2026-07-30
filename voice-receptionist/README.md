@@ -74,6 +74,10 @@ OpenRouter calls are plain `fetch` and port unchanged.
   answers only from this file and offers to take a message for anything else).
   Restart not required per-request — it's re-read every turn.
 - **Captured messages:** `server/messages.json` (gitignored), one JSON array with timestamps.
+  With `RESEND_API_KEY` + `NOTIFY_EMAIL` set, each captured message is also emailed to you
+  immediately via [Resend](https://resend.com) (fire-and-forget — an email failure never
+  blocks the visitor's turn). Without a verified domain, `NOTIFY_EMAIL` must be the
+  Resend account owner's address and the sender stays `onboarding@resend.dev`.
 - **Models & voice:** edit `.env`
   - `LLM_MODEL` — chat model (default `google/gemini-2.5-flash-lite`)
   - `STT_MODEL` — transcription (default `groq/whisper-large-v3-turbo`, auto-falls back to `openai/whisper-1`)

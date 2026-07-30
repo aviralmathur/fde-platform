@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transcribe, chat, tts } from './openrouter.js';
 import { extractAction, saveMessage } from './messages.js';
+import { notifyByEmail } from './notify.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PORT = Number(process.env.PORT) || 3000;
@@ -161,9 +162,11 @@ app.post('/api/turn', async (req, res) => {
     const { spoken, action } = extractAction(rawReply);
     let saved = false;
     if (action) {
-      await saveMessage(action);
+      const entry = await saveMessage(action);
       saved = true;
       console.log(`[message] saved from "${action.name}" <${action.contact}>`);
+      // fire-and-forget: email failure must never block or fail the turn
+      notifyByEmail(entry).catch((err) => console.warn(`[notify] email failed: ${err.message}`));
     }
     const reply = truncateSpoken(spoken) || "Sorry, could you say that again?";
 
