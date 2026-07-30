@@ -103,6 +103,7 @@
   var voiceSince = 0, silenceSince = 0;
   var audioQueue = [], playing = false, currentAudio = null, awaitingDone = false;
   var botBubble = null;
+  var heardVoice = false, convoStart = 0, warnedNoAudio = false;
 
   function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
 
@@ -243,11 +244,18 @@
     if (convoOn || conversationDone) return;
     if (!micSupported) { setStatus('Voice isn’t supported here — type your message below.'); return; }
     setStatus('Starting microphone…');
+    // IMPORTANT: create + resume the AudioContext synchronously inside the click
+    // gesture, otherwise some browsers leave it suspended and the analyser reads
+    // pure silence (voice detection would never fire).
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { setStatus('Audio isn’t supported here — type your message instead.', true); return; }
+
     navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     }).then(function (s) {
       stream = s;
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
       var src = audioCtx.createMediaStreamSource(s);
       analyser = audioCtx.createAnalyser();
@@ -265,9 +273,12 @@
       // start calibrating the noise floor
       calibrating = true; calStart = now(); calSum = 0; calN = 0;
       voiceSince = 0; silenceSince = now();
+      heardVoice = false; warnedNoAudio = false;
+      convoStart = now();
       setPhase('listening');
       vadLoop();
     }).catch(function () {
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
       setStatus('Microphone blocked — you can type your message instead.', true);
     });
   }
@@ -291,28 +302,43 @@
 
   function vadLoop() {
     if (!convoOn || !analyser) return;
+    // Some browsers re-suspend the context; keep nudging it awake.
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     analyser.getFloatTimeDomainData(vadData);
-    var sum = 0;
-    for (var i = 0; i < vadData.length; i++) { var v = vadData[i]; sum += v * v; }
+    var sum = 0, peak = 0;
+    for (var i = 0; i < vadData.length; i++) { var v = vadData[i]; sum += v * v; if (v > peak) peak = v; }
     var rms = Math.sqrt(sum / vadData.length);
     var t = now();
 
-    // Calibrate the noise floor for the first CAL_MS.
+    // Calibrate the noise floor for the first CAL_MS. Cap it so that talking
+    // during calibration (or a noisy room) can't set the bar impossibly high.
     if (calibrating) {
       calSum += rms; calN++;
       levelBar.style.width = '0%';
-      if (t - calStart >= CAL_MS) { noiseFloor = Math.max(0.004, calSum / Math.max(1, calN)); calibrating = false; }
+      if (t - calStart >= CAL_MS) {
+        noiseFloor = Math.min(0.02, Math.max(0.004, calSum / Math.max(1, calN)));
+        calibrating = false;
+      }
       rafId = requestAnimationFrame(vadLoop);
       return;
     }
 
     var threshold = noiseFloor + VOICE_DELTA;
     var isVoice = rms > threshold;
+    if (isVoice) heardVoice = true;
 
     // Level meter (visual feedback).
     var pct = Math.min(100, Math.max(0, ((rms - noiseFloor) / (VOICE_DELTA * 4)) * 100));
     levelBar.style.width = pct.toFixed(0) + '%';
     levelWrap.classList.toggle('ar-hot', isVoice);
+
+    // If we never pick up ANY signal in the first few seconds, the mic input is
+    // almost certainly the wrong device or muted — tell the user instead of
+    // sitting silently.
+    if (!heardVoice && !warnedNoAudio && phase === 'listening' && t - convoStart > 4000 && peak < 0.002) {
+      warnedNoAudio = true;
+      setStatus('I can’t hear any mic input — check your input device / OS mic, or just type below.', true);
+    }
 
     // Slowly adapt the floor downward during quiet.
     if (!isVoice && rms < noiseFloor) noiseFloor = noiseFloor * 0.95 + rms * 0.05;
