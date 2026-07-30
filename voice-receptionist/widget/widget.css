@@ -1,0 +1,183 @@
+/*
+ * Source styles for the AI Receptionist widget.
+ *
+ * NOTE: The shippable artifact is a SINGLE file, widget/widget.js. This CSS is
+ * inlined verbatim into that file (as the WIDGET_CSS template string) and
+ * injected into the widget's shadow root. Edit here, then mirror into widget.js
+ * (or just edit the string in widget.js — they must stay identical).
+ *
+ * Everything is scoped to :host so the host page's CSS cannot leak in and this
+ * CSS cannot leak out.
+ */
+
+:host {
+  all: initial;
+  --ar-accent: #2f6f6a;
+  --ar-accent-strong: #24534f;
+  --ar-bg: #ffffff;
+  --ar-fg: #1c2430;
+  --ar-muted: #6b7684;
+  --ar-user-bg: #2f6f6a;
+  --ar-user-fg: #ffffff;
+  --ar-bot-bg: #f1f3f5;
+  --ar-bot-fg: #1c2430;
+  --ar-danger: #b23b3b;
+  --ar-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--ar-font);
+}
+
+* { box-sizing: border-box; }
+
+.ar-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483000;
+  font-family: var(--ar-font);
+}
+
+/* Floating launcher button */
+.ar-launcher {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  background: var(--ar-accent);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.ar-launcher:hover { transform: scale(1.06); background: var(--ar-accent-strong); }
+.ar-launcher svg { width: 28px; height: 28px; }
+
+/* Panel */
+.ar-panel {
+  position: absolute;
+  right: 0;
+  bottom: 74px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  height: 480px;
+  max-height: calc(100vh - 120px);
+  background: var(--ar-bg);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ar-root.ar-open .ar-panel { display: flex; }
+.ar-root.ar-open .ar-launcher { display: none; }
+
+.ar-header {
+  background: var(--ar-accent);
+  color: #fff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ar-header .ar-title { font-weight: 600; font-size: 15px; line-height: 1.2; }
+.ar-header .ar-sub { font-size: 12px; opacity: 0.85; }
+.ar-header .ar-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+}
+.ar-header .ar-avatar svg { width: 20px; height: 20px; }
+.ar-close {
+  margin-left: auto; background: transparent; border: none; color: #fff;
+  cursor: pointer; font-size: 20px; line-height: 1; padding: 4px; opacity: 0.9;
+}
+.ar-close:hover { opacity: 1; }
+
+/* Chat log */
+.ar-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fafbfc;
+}
+.ar-msg {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.ar-msg.ar-user { align-self: flex-end; background: var(--ar-user-bg); color: var(--ar-user-fg); border-bottom-right-radius: 4px; }
+.ar-msg.ar-bot  { align-self: flex-start; background: var(--ar-bot-bg); color: var(--ar-bot-fg); border-bottom-left-radius: 4px; }
+.ar-msg.ar-sys  { align-self: center; background: transparent; color: var(--ar-muted); font-size: 12px; text-align: center; }
+
+/* Typing / speaking indicator */
+.ar-dots { display: inline-flex; gap: 4px; align-items: center; }
+.ar-dots span {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--ar-muted);
+  animation: ar-blink 1.2s infinite ease-in-out;
+}
+.ar-dots span:nth-child(2) { animation-delay: 0.2s; }
+.ar-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ar-blink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+
+/* Status line */
+.ar-status {
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--ar-muted);
+  min-height: 26px;
+  text-align: center;
+}
+.ar-status.ar-error { color: var(--ar-danger); }
+
+/* Footer / controls */
+.ar-controls {
+  padding: 12px 14px 16px;
+  border-top: 1px solid #eceff1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--ar-bg);
+}
+
+.ar-mic-row { display: flex; justify-content: center; }
+.ar-mic {
+  width: 66px; height: 66px; border-radius: 50%;
+  border: none; cursor: pointer; color: #fff; background: var(--ar-accent);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+  transition: transform 0.1s ease, background 0.15s ease;
+  touch-action: none; user-select: none;
+}
+.ar-mic svg { width: 28px; height: 28px; }
+.ar-mic:hover { background: var(--ar-accent-strong); }
+.ar-mic.ar-recording { background: var(--ar-danger); transform: scale(1.08); animation: ar-pulse 1.1s infinite; }
+.ar-mic:disabled { opacity: 0.45; cursor: not-allowed; }
+@keyframes ar-pulse { 0% { box-shadow: 0 0 0 0 rgba(178,59,59,0.45);} 70% { box-shadow: 0 0 0 14px rgba(178,59,59,0);} 100% { box-shadow: 0 0 0 0 rgba(178,59,59,0);} }
+
+.ar-mic-hint { text-align: center; font-size: 11px; color: var(--ar-muted); margin-top: -4px; }
+
+/* Text input row */
+.ar-text-row { display: flex; gap: 8px; }
+.ar-text-row input {
+  flex: 1; border: 1px solid #d5dbe0; border-radius: 20px;
+  padding: 9px 14px; font-size: 14px; outline: none; font-family: var(--ar-font);
+  color: var(--ar-fg); background: #fff;
+}
+.ar-text-row input:focus { border-color: var(--ar-accent); }
+.ar-text-row button {
+  border: none; background: var(--ar-accent); color: #fff; border-radius: 20px;
+  padding: 0 16px; cursor: pointer; font-size: 14px; font-family: var(--ar-font);
+}
+.ar-text-row button:hover { background: var(--ar-accent-strong); }
+.ar-text-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.ar-hidden { display: none !important; }
