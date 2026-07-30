@@ -34,9 +34,9 @@ export const contact = {
 // Set `username` to your Buttondown handle; everything else is copy.
 // NOTE: the CSP in vercel.json must allow `form-action https://buttondown.com`.
 // -----------------------------------------------------------------------------
-// TODO(aviral): set your Buttondown username. Until then the form renders
-// disabled with a "signups open soon" note, so nothing ships broken.
-const buttondownUsername: string = 'REPLACE_ME';
+// Buttondown username. Empty/REPLACE_ME renders the form disabled with a
+// "signups open soon" note, so nothing ships broken.
+const buttondownUsername: string = 'fdefieldguide';
 
 export const newsletter = {
   username: buttondownUsername,
