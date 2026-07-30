@@ -115,6 +115,57 @@ export async function chat(messages) {
 }
 
 /**
+ * Streaming chat. Calls onDelta(deltaText, fullText) as tokens arrive and
+ * resolves with the full text. Pass an AbortSignal to cancel mid-stream
+ * (used for barge-in / interrupt).
+ * @returns {Promise<{ content: string, model: string }>}
+ */
+export async function chatStream(messages, { onDelta, signal } = {}) {
+  const model = process.env.LLM_MODEL || 'google/gemini-2.5-flash-lite';
+  const res = await fetch(`${BASE_URL}/chat/completions`, {
+    method: 'POST',
+    headers: { ...baseHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      messages,
+      max_tokens: 200,
+      temperature: 0.5,
+      stream: true,
+    }),
+    signal,
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`Chat stream failed (${res.status}): ${detail.slice(0, 300)}`);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let full = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let nl;
+    while ((nl = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, nl).trim();
+      buffer = buffer.slice(nl + 1);
+      if (!line || line.startsWith(':')) continue;      // keep-alive comment
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') return { content: full, model };
+      try {
+        const json = JSON.parse(data);
+        const delta = json?.choices?.[0]?.delta?.content || '';
+        if (delta) { full += delta; if (onDelta) onDelta(delta, full); }
+      } catch { /* partial/invalid line — ignore */ }
+    }
+  }
+  return { content: full, model };
+}
+
+/**
  * Convert text to speech. Returns an MP3 Buffer.
  * @returns {Promise<Buffer>}
  */

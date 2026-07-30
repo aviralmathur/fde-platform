@@ -180,4 +180,18 @@
 .ar-text-row button:hover { background: var(--ar-accent-strong); }
 .ar-text-row button:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* Conversation (hands-free) controls */
+.ar-convo { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.ar-primary {
+  border: none; border-radius: 22px; padding: 11px 20px; font-size: 14px; font-weight: 600;
+  cursor: pointer; color: #fff; background: var(--ar-accent); font-family: var(--ar-font);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.ar-primary:hover { background: var(--ar-accent-strong); }
+.ar-primary.ar-live { background: var(--ar-danger); }
+.ar-primary svg { width: 18px; height: 18px; }
+.ar-level { width: 160px; height: 6px; border-radius: 3px; background: #e6eaed; overflow: hidden; }
+.ar-level > i { display: block; height: 100%; width: 0%; background: var(--ar-accent); transition: width 0.08s linear; }
+.ar-level.ar-hot > i { background: var(--ar-danger); }
+
 .ar-hidden { display: none !important; }

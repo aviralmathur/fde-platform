@@ -52,11 +52,11 @@ When a visitor wants to leave a message, collect three things, one or two at a t
   1. their name
   2. a contact (email OR phone)
   3. the message itself
-Once you have ALL THREE, do two things in the SAME reply:
-  (a) Output a JSON block on its own line, exactly:
+Once you have ALL THREE, reply in this exact order:
+  (a) FIRST, your short spoken confirmation (e.g. "Thanks Sam, I've noted that and Aviral will get back to you.").
+  (b) THEN, on a new final line, the JSON block exactly:
       {"action":"save_message","name":"<name>","contact":"<email or phone>","message":"<message>"}
-  (b) Also give a short spoken confirmation (e.g. "Thanks Sam, I've noted that and Aviral will get back to you.").
-Do NOT output the JSON block until you have all three fields. Never show or mention JSON to the visitor; it is stripped before your words are spoken.${wrapUp}
+The spoken confirmation MUST come before the JSON, and the JSON MUST be the very last thing in your reply. Do NOT output the JSON block until you have all three fields. Never show or mention JSON to the visitor; it is stripped before your words are spoken.${wrapUp}
 
 # KNOWLEDGE
 ${knowledge}`;
@@ -107,6 +107,28 @@ export function extractSaveMessage(replyText) {
   }
 
   return { record, spoken };
+}
+
+/**
+ * Incremental sentence splitter for streaming TTS.
+ * Given the speakable text so far and how far we've already spoken, return any
+ * newly-complete sentences plus the index up to which we've now consumed.
+ * A "complete" sentence ends at . ! ? … followed by whitespace/end.
+ * @returns {{ sentences: string[], consumed: number }}
+ */
+export function takeCompleteSentences(speakable, fromIndex) {
+  const region = speakable.slice(fromIndex);
+  const sentences = [];
+  let lastCut = 0;
+  const re = /[.!?…]+(?=\s|$)/g;
+  let m;
+  while ((m = re.exec(region)) !== null) {
+    const end = m.index + m[0].length;
+    const piece = region.slice(lastCut, end).trim();
+    if (piece) sentences.push(piece);
+    lastCut = end;
+  }
+  return { sentences, consumed: fromIndex + lastCut };
 }
 
 /** Truncate spoken text to the char cap at a sentence/word boundary. */

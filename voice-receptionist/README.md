@@ -6,16 +6,29 @@ file, and takes messages on your behalf. Every AI call routes through
 **OpenRouter**, and the whole thing is tuned for the lowest possible
 per-conversation cost.
 
-**How a turn works (REST only, no WebRTC):**
+**How it works (real-time streaming over WebSocket):**
 
-1. Browser records the visitor (MediaRecorder, webm/opus).
-2. Server transcribes it via OpenRouter (`openai/whisper-1`, falling
-   back to `openai/whisper-large-v3`).
-3. Server sends transcript + recent history to the chat model
+The widget is **hands-free**: click *Start conversation* once, then just talk.
+
+1. Browser continuously watches your mic level (**voice-activity detection**) and
+   auto-detects when you start and stop speaking — no push-to-talk.
+2. Each utterance is sent over a **WebSocket** (`/ws`). The server transcribes it
+   via OpenRouter (`openai/whisper-1`, falling back to `openai/whisper-large-v3`).
+3. The server **streams** the chat model's reply token-by-token
    (`google/gemini-2.5-flash-lite`, swappable via env).
-4. Server converts the reply to speech via OpenRouter TTS
-   (`hexgrad/kokoro-82m`) and returns MP3.
-5. Browser plays the audio and shows the transcript.
+4. As each **sentence** completes, the server synthesizes it to speech
+   (`hexgrad/kokoro-82m`) and streams that MP3 back immediately — so the first
+   sentence plays while the rest is still being written.
+5. **Barge-in:** start talking while it's speaking and it stops to listen
+   (mic uses echo-cancellation so it doesn't hear itself).
+
+A text box is always available as a fallback (skips the mic, still streams a voice
+reply). There's also a plain REST endpoint (`POST /api/turn`) used by the smoke
+test and available for non-streaming integrations.
+
+> Honest latency note: OpenRouter transcription is a batch step, so first audio
+> lands ~1.5–2.5s after you stop speaking — much snappier and more natural than a
+> record-then-wait loop, but not as instant as a fully bidirectional voice API.
 
 ---
 
@@ -86,11 +99,16 @@ so your site's CSS can't break it and its CSS can't leak onto your page. There
 are no build steps, frameworks, or CDN dependencies.
 
 **What visitors get:** a floating button (bottom-right) → a panel with a chat
-transcript, a push-to-talk mic button, and a text box. It plays a cached
-greeting on open. If mic permission is denied (or unsupported), it silently
-switches to a text-only mode that still returns a voice reply. Nothing is stored
-in `localStorage`/`sessionStorage`; the conversation lives in memory and resets
-on page reload.
+transcript, a **Start conversation** button (hands-free voice), and a text box.
+It plays a cached greeting on open. Once a conversation starts they just talk —
+the widget detects speech automatically and they can interrupt the bot. If mic
+permission is denied (or unsupported), the text box still works and streams a
+voice reply. Nothing is stored in `localStorage`/`sessionStorage`; the
+conversation lives in memory and resets on page reload.
+
+The backend URL must be reachable over WebSocket (`ws://` or `wss://`). When you
+deploy behind HTTPS, the widget automatically uses `wss://` — just make sure your
+host/proxy allows WebSocket upgrades on `/ws`.
 
 ---
 
@@ -118,8 +136,11 @@ Workers don't run Express or the Node `fs` module, so:
 2. Replace the greeting-file cache and `messages.json` with **Workers KV** or
    **R2** (there is no local disk). Generate the greeting once into R2/KV.
 3. Serve `widget.js` as a static asset (Workers Assets or a `GET` route).
-4. Keep the same env vars as Worker secrets (`wrangler secret put …`).
-5. Point `data-backend` at your `*.workers.dev` (or custom) domain.
+4. The real-time `/ws` conversation socket needs a **Durable Object** (Workers'
+   WebSocket server API lives there). This is the main porting effort — Railway
+   runs the `ws` server as-is with no changes.
+5. Keep the same env vars as Worker secrets (`wrangler secret put …`).
+6. Point `data-backend` at your `*.workers.dev` (or custom) domain.
 
 Either way, set `ALLOWED_ORIGINS` to your real site origin(s) in production so
 random sites can't spend your OpenRouter credits.
@@ -172,9 +193,10 @@ regenerated with the new settings on next startup.
 ```
 voice-receptionist/
   server/
-    index.js        # routes: POST /api/turn, GET /health, GET /api/greeting
-    openrouter.js   # the 3 OpenRouter calls (STT, chat, TTS)
-    messages.js     # system prompt + save_message parsing + persistence
+    index.js        # HTTP server: /api/turn, /health, /api/greeting, static + WS
+    stream.js       # WebSocket /ws: real-time STT -> streaming LLM -> per-sentence TTS
+    openrouter.js   # OpenRouter calls: STT, chat, chatStream (SSE), TTS
+    messages.js     # system prompt + save_message parsing + sentence splitter + persistence
     knowledge.md    # <- edit this: facts the agent may share
     messages.json   # captured messages (gitignored, created on first save)
   widget/

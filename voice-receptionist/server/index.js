@@ -1,11 +1,13 @@
 import 'dotenv/config';
 import express from 'express';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 
 import { transcribe, chat, tts } from './openrouter.js';
+import { attachConversationSocket } from './stream.js';
 import {
   loadKnowledge,
   buildSystemPrompt,
@@ -221,11 +223,17 @@ async function ensureGreeting() {
   }
 }
 
-app.listen(PORT, async () => {
+// One HTTP server for both Express (REST + static) and the WebSocket used by
+// the real-time streaming voice loop.
+const server = http.createServer(app);
+attachConversationSocket(server);
+
+server.listen(PORT, async () => {
   console.log(`\n  AI Receptionist server running: http://localhost:${PORT}`);
   console.log(`  Test page:  http://localhost:${PORT}/`);
   console.log(`  Health:     http://localhost:${PORT}/health`);
-  console.log(`  Widget:     http://localhost:${PORT}/widget.js\n`);
+  console.log(`  Widget:     http://localhost:${PORT}/widget.js`);
+  console.log(`  Voice WS:   ws://localhost:${PORT}/ws\n`);
   await ensureGreeting();
 });
 
