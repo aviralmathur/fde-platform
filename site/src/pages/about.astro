@@ -55,34 +55,10 @@ import { site } from '../config';
         </aside>
       </div>
 
-      <div class="about__thesis">
-        <p class="eyebrow">Why this exists</p>
-        <div class="about__thesis-body prose">
-          <p>
-            I built this platform because there&rsquo;s a gap almost no one is naming:
-            becoming a forward deployed engineer isn&rsquo;t an incremental skill
-            upgrade — it&rsquo;s a fundamental transformation in how a technologist
-            works. The traditional IT model — take a spec, hand back a deliverable,
-            own none of the outcome — trains exactly the wrong instincts for this
-            work. For anyone trying to build an FDE career, that model isn&rsquo;t
-            just unhelpful; it&rsquo;s detrimental.
-          </p>
-          <p>
-            And as AI gets more capable, I don&rsquo;t believe there&rsquo;s a
-            durable technology career for most people that isn&rsquo;t some form of
-            forward deployed engineering: sitting with the problem, owning the
-            outcome, shipping the thing. That&rsquo;s the path I think most people in
-            technology now need to build toward — and almost no one is telling them
-            so.
-          </p>
-          <p>
-            This site is my attempt to fix that. The <a href="/builds">builds</a> show
-            what the work actually looks like. The <a href="/playbooks">playbooks</a>
-            {' '}lay out how the role works and how to grow into it. Both are here for
-            the person deciding whether to make the change.
-          </p>
-        </div>
-      </div>
+      <p class="about__back mono">
+        Why this platform exists →{' '}
+        <a href="/#why">the case for forward deployed engineering</a>
+      </p>
     </div>
   </section>
 </BaseLayout>
@@ -152,18 +128,15 @@ import { site } from '../config';
     background: var(--bg-surface);
   }
 
-  .about__thesis {
+  .about__back {
     margin-top: var(--space-2xl);
     padding-top: var(--space-l);
     border-top: var(--border-w) solid var(--border);
-    max-width: var(--measure);
+    font-size: var(--step--1);
+    color: var(--text-muted);
   }
-  .about__thesis-body {
-    margin-top: var(--space-m);
-    font-size: var(--step-1);
-  }
-  .about__thesis-body > * + * {
-    margin-top: var(--space-m);
+  .about__back a {
+    color: var(--accent);
   }
 
   @media (max-width: 52rem) {

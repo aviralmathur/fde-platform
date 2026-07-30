@@ -1,23 +1,36 @@
 ---
 import { site } from '../config';
-import ContactBlock from './ContactBlock.astro';
+import NewsletterSignup from './NewsletterSignup.astro';
 
 const year = new Date().getFullYear();
+
+const nav = [
+  { href: '/builds', label: 'Builds' },
+  { href: '/playbooks', label: 'Playbooks' },
+  { href: '/about', label: 'About & contact' },
+];
 ---
 
 <footer class="site-footer">
   <div class="shell site-footer__inner">
-    <div class="site-footer__contact">
-      <p class="eyebrow">Contact</p>
-      <ContactBlock variant="full" />
+    <div class="site-footer__brand">
+      <p class="site-footer__name">{site.platform}</p>
+      <p class="site-footer__tag">{site.tagline}</p>
+      <nav class="site-footer__nav mono" aria-label="Footer">
+        {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      </nav>
+    </div>
+
+    <div class="site-footer__signup">
+      <NewsletterSignup variant="compact" />
     </div>
 
     <div class="site-footer__meta mono">
-      <p class="site-footer__ident">{site.name} · {site.role}</p>
-      <p class="site-footer__loc">{site.location}</p>
-      <p class="site-footer__colophon">
-        Built with Astro. Static, no cookies, no trackers.
+      <p class="site-footer__built">
+        Built and maintained by <a href="/about">{site.name}</a>
       </p>
+      <p class="site-footer__loc">{site.location}</p>
+      <p class="site-footer__colophon">Static. No cookies, no trackers.</p>
       <p class="site-footer__copy">© {year}</p>
     </div>
   </div>
@@ -31,9 +44,36 @@ const year = new Date().getFullYear();
   }
   .site-footer__inner {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1.2fr 1.2fr auto;
     gap: var(--space-xl);
     padding-block: var(--space-xl);
+    align-items: start;
+  }
+
+  .site-footer__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-1);
+    color: var(--text-strong);
+  }
+  .site-footer__tag {
+    color: var(--text-muted);
+    margin-top: var(--space-3xs);
+    max-width: 40ch;
+  }
+  .site-footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m);
+    margin-top: var(--space-m);
+    font-size: var(--step--1);
+  }
+  .site-footer__nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .site-footer__nav a:hover {
+    color: var(--accent);
   }
 
   .site-footer__meta {
@@ -44,20 +84,37 @@ const year = new Date().getFullYear();
     flex-direction: column;
     gap: var(--space-3xs);
   }
-  .site-footer__ident {
+  .site-footer__built {
     color: var(--text);
+  }
+  .site-footer__built a {
+    color: inherit;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .site-footer__built a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    text-decoration: none;
   }
   .site-footer__colophon {
     margin-top: var(--space-2xs);
   }
 
-  @media (max-width: 46rem) {
+  @media (max-width: 60rem) {
     .site-footer__inner {
-      grid-template-columns: 1fr;
-      gap: var(--space-l);
+      grid-template-columns: 1fr 1fr;
+    }
+    .site-footer__signup {
+      order: 3;
     }
     .site-footer__meta {
       text-align: left;
+    }
+  }
+  @media (max-width: 40rem) {
+    .site-footer__inner {
+      grid-template-columns: 1fr;
+      gap: var(--space-l);
     }
   }
 </style>

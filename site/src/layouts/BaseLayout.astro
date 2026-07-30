@@ -7,11 +7,11 @@ import SiteFooter from '../components/SiteFooter.astro';
 interface Props {
   title: string;
   description: string;
-  /** Override the document <title>; defaults to "<title> — <name>". */
+  /** Override the document <title>; defaults to "<title> — <platform>". */
   fullTitle?: string;
 }
 const { title, description, fullTitle } = Astro.props;
-const docTitle = fullTitle ?? `${title} — ${site.name}`;
+const docTitle = fullTitle ?? `${title} — ${site.platform}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
 // AI receptionist voice widget (voice-receptionist/ at the repo root).

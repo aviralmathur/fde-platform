@@ -1,0 +1,152 @@
+---
+// Newsletter signup — plain HTML form, no JavaScript, no third-party script.
+// It POSTs to Buttondown ONLY when the visitor submits (opens the confirmation
+// in a new tab), so nothing third-party loads on page view: no trackers, no
+// cookies. All values come from `newsletter` in src/config.ts.
+//
+// variant: "full"    -> homepage block (heading + blurb + field)
+//          "compact" -> footer (label + inline field)
+import { newsletter } from '../config';
+
+interface Props {
+  variant?: 'full' | 'compact';
+  class?: string;
+}
+const { variant = 'full', class: className = '' } = Astro.props;
+
+// Unique id so multiple instances on one page keep valid label associations.
+const id = `nl-${variant}`;
+---
+
+<section class={`nl nl--${variant} ${className}`} aria-labelledby={`${id}-h`}>
+  {
+    variant === 'full' ? (
+      <div class="nl__intro">
+        <p class="eyebrow" id={`${id}-h`}>
+          {newsletter.heading}
+        </p>
+        <p class="nl__blurb">{newsletter.blurb}</p>
+      </div>
+    ) : (
+      <p class="eyebrow nl__label" id={`${id}-h`}>
+        {newsletter.heading}
+      </p>
+    )
+  }
+
+  <form
+    class="nl__form"
+    action={newsletter.actionUrl}
+    method="post"
+    target="_blank"
+  >
+    <label class="visually-hidden" for={id}>Email address</label>
+    <input
+      class="nl__input mono"
+      type="email"
+      name="email"
+      id={id}
+      required
+      autocomplete="email"
+      autocapitalize="off"
+      autocorrect="off"
+      spellcheck="false"
+      placeholder="you@work.com"
+      disabled={!newsletter.enabled}
+    />
+    <button class="nl__btn mono" type="submit" disabled={!newsletter.enabled}>
+      {newsletter.cta}
+    </button>
+  </form>
+
+  {
+    variant === 'compact' && (
+      <p class="nl__fine mono">No spam. Unsubscribe anytime.</p>
+    )
+  }
+  {
+    !newsletter.enabled && (
+      <p class="nl__pending mono">Signups open soon.</p>
+    )
+  }
+</section>
+
+<style>
+  .nl__form {
+    display: flex;
+    gap: var(--space-2xs);
+    flex-wrap: wrap;
+  }
+  .nl__input {
+    flex: 1 1 16rem;
+    min-width: 0;
+    background: var(--bg);
+    color: var(--text-strong);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-xs);
+    font-size: var(--step--1);
+  }
+  .nl__input:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+  .nl__btn {
+    border-radius: var(--radius-sm);
+    padding: var(--space-2xs) var(--space-m);
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border: 1px solid var(--accent);
+    white-space: nowrap;
+  }
+  .nl__btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  .nl__input:disabled,
+  .nl__btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .nl__pending {
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--accent-warm);
+  }
+
+  /* Full (homepage block) */
+  .nl--full {
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-surface);
+    padding: var(--space-l);
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--space-l);
+    align-items: center;
+  }
+  .nl--full .nl__blurb {
+    margin-top: var(--space-2xs);
+    color: var(--text-muted);
+    max-width: 46ch;
+  }
+
+  @media (max-width: 46rem) {
+    .nl--full {
+      grid-template-columns: 1fr;
+      gap: var(--space-m);
+    }
+  }
+
+  /* Compact (footer) */
+  .nl--compact .nl__label {
+    margin-bottom: var(--space-2xs);
+  }
+  .nl--compact .nl__fine {
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+</style>
