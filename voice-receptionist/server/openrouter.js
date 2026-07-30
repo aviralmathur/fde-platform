@@ -11,6 +11,23 @@
 
 const BASE_URL = 'https://openrouter.ai/api/v1';
 
+// Per-call upstream timeout. Without this, a hung OpenRouter request would hang
+// the whole /api/turn response forever, which freezes the widget (its busy flag
+// never clears, so no further messages can be sent).
+const UPSTREAM_TIMEOUT_MS = Number(process.env.OPENROUTER_TIMEOUT_MS || 45000);
+
+// fetch() with an abort-on-timeout signal and a clearer timeout error.
+async function fetchWithTimeout(url, options, label) {
+  try {
+    return await fetch(url, { ...options, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+  } catch (err) {
+    if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      throw new Error(`${label} timed out after ${UPSTREAM_TIMEOUT_MS}ms`);
+    }
+    throw err;
+  }
+}
+
 function apiKey() {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) {
@@ -41,14 +58,14 @@ export async function transcribe(audioBase64, format = 'webm') {
   const fallback = 'openai/whisper-large-v3';
 
   const attempt = async (model) => {
-    const res = await fetch(`${BASE_URL}/audio/transcriptions`, {
+    const res = await fetchWithTimeout(`${BASE_URL}/audio/transcriptions`, {
       method: 'POST',
       headers: { ...baseHeaders(), 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
         input_audio: { data: audioBase64, format },
       }),
-    });
+    }, `Transcription (${model})`);
     if (!res.ok) {
       const detail = await res.text().catch(() => '');
       const err = new Error(`Transcription failed (${res.status}) for ${model}: ${detail.slice(0, 300)}`);
@@ -76,7 +93,7 @@ export async function transcribe(audioBase64, format = 'webm') {
  */
 export async function chat(messages) {
   const model = process.env.LLM_MODEL || 'google/gemini-2.5-flash-lite';
-  const res = await fetch(`${BASE_URL}/chat/completions`, {
+  const res = await fetchWithTimeout(`${BASE_URL}/chat/completions`, {
     method: 'POST',
     headers: { ...baseHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -87,7 +104,7 @@ export async function chat(messages) {
       max_tokens: 160,
       temperature: 0.5,
     }),
-  });
+  }, `Chat (${model})`);
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
     throw new Error(`Chat failed (${res.status}): ${detail.slice(0, 300)}`);
@@ -104,7 +121,7 @@ export async function chat(messages) {
 export async function tts(text) {
   const model = process.env.TTS_MODEL || 'hexgrad/kokoro-82m';
   const voice = process.env.TTS_VOICE || 'af_bella';
-  const res = await fetch(`${BASE_URL}/audio/speech`, {
+  const res = await fetchWithTimeout(`${BASE_URL}/audio/speech`, {
     method: 'POST',
     headers: { ...baseHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -113,7 +130,7 @@ export async function tts(text) {
       voice,
       response_format: 'mp3',
     }),
-  });
+  }, `TTS (${model})`);
   if (!res.ok) {
     // Errors come back as JSON even though success is raw bytes.
     const detail = await res.text().catch(() => '');

@@ -248,13 +248,19 @@
 
   // ---- Networking -----------------------------------------------------------
   function sendTurn(payload) {
-    if (busy || conversationDone) return;
+    if (conversationDone) return;
+    if (busy) { setStatus('One moment — still finishing the last reply…'); return; }
     setBusy(true);
 
     // In text mode we already know what the user said; show it immediately.
     if (payload.text) addMessage('user', payload.text);
     setStatus(payload.text ? 'Thinking…' : 'Transcribing…');
     var typing = showTyping();
+
+    // Client-side timeout guard: even if the server hangs, the widget frees
+    // itself (busy resets in .catch) so later messages can still be sent.
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 90000);
 
     fetch(backend + '/api/turn', {
       method: 'POST',
@@ -265,11 +271,13 @@
         audioFormat: payload.audioFormat,
         history: history,
       }),
+      signal: ctrl.signal,
     })
       .then(function (res) {
         return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
       })
       .then(function (r) {
+        clearTimeout(timer);
         typing.remove();
         if (!r.ok) {
           setStatus(r.data && r.data.error ? r.data.error : 'Something went wrong. Please try again.', true);
@@ -292,8 +300,9 @@
         if (d.done) lockConversation('Thanks for chatting! Reload the page to start a new conversation.');
       })
       .catch(function () {
+        clearTimeout(timer);
         typing.remove();
-        setStatus('Could not reach the receptionist. Check your connection and try again.', true);
+        setStatus('That took too long or the connection dropped. Please try again.', true);
         setBusy(false);
       });
   }
