@@ -9,8 +9,8 @@ per-conversation cost.
 **How a turn works (REST only, no WebRTC):**
 
 1. Browser records the visitor (MediaRecorder, webm/opus).
-2. Server transcribes it via OpenRouter (`groq/whisper-large-v3-turbo`, falling
-   back to `openai/whisper-1`).
+2. Server transcribes it via OpenRouter (`openai/whisper-1`, falling
+   back to `openai/whisper-large-v3`).
 3. Server sends transcript + recent history to the chat model
    (`google/gemini-2.5-flash-lite`, swappable via env).
 4. Server converts the reply to speech via OpenRouter TTS
@@ -41,7 +41,7 @@ bottom-right corner. Mic capture requires a secure context, which
 | `OPENROUTER_API_KEY`| Your OpenRouter key (required).                                     | —                               |
 | `PORT`              | Server port.                                                        | `3000`                          |
 | `LLM_MODEL`         | Chat model. Swap this one string to change the brain.              | `google/gemini-2.5-flash-lite`  |
-| `STT_MODEL`         | Transcription model. Auto-falls back to `openai/whisper-1`.        | `groq/whisper-large-v3-turbo`   |
+| `STT_MODEL`         | Transcription model. Auto-falls back to `openai/whisper-large-v3`. | `openai/whisper-1`              |
 | `TTS_MODEL`         | Text-to-speech model.                                              | `hexgrad/kokoro-82m`            |
 | `TTS_VOICE`         | Voice for the TTS model (see below).                               | `af_bella`                      |
 | `ALLOWED_ORIGINS`   | Comma-separated origins allowed to call the API (CORS). Unset = allow all — fine for localhost. | (unset) |

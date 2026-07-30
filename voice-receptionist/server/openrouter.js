@@ -34,8 +34,11 @@ function baseHeaders() {
  * @returns {Promise<{ text: string, model: string }>}
  */
 export async function transcribe(audioBase64, format = 'webm') {
-  const primary = process.env.STT_MODEL || 'groq/whisper-large-v3-turbo';
-  const fallback = 'openai/whisper-1';
+  // openai/whisper-1 is a valid OpenRouter transcription slug that works across
+  // providers; it is the reliable default. (The earlier default
+  // "groq/whisper-large-v3-turbo" is NOT a real OpenRouter model id and 400s.)
+  const primary = process.env.STT_MODEL || 'openai/whisper-1';
+  const fallback = 'openai/whisper-large-v3';
 
   const attempt = async (model) => {
     const res = await fetch(`${BASE_URL}/audio/transcriptions`, {
