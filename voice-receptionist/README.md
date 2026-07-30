@@ -44,21 +44,29 @@ One script tag, anywhere before `</body>`:
 - The widget renders in a closed shadow root, so your site's CSS can't break it and vice versa.
 - No cookies, no localStorage — conversation state lives in page memory and resets on reload.
 
-## 3. Deploying later (notes only)
+## 3. Deploying (Render)
 
-**Railway (easiest — it's plain Node/Express):**
-1. Push this folder to a GitHub repo, create a Railway project from it.
-2. Set env vars from `.env.example` in the Railway dashboard.
-3. Railway gives you `https://xxx.up.railway.app` — use that as `data-backend`.
-4. Free tier sleeps on idle; first request after sleep is slow. `messages.json` is on
-   ephemeral disk — messages are lost on redeploy, so export them or move to a KV store
-   when it matters.
+A blueprint lives at the repo root (`render.yaml`): Render dashboard → **New → Blueprint**
+→ connect the `fde-platform` repo. Render prompts for `OPENROUTER_API_KEY` on first
+deploy; everything else (models, voice, health check on `/health`) is preconfigured.
+The server reads Render's `PORT` automatically, and `autoDeploy` redeploys on push.
 
-**Cloudflare Workers:**
-- Express doesn't run on Workers; the server would need porting to `fetch`-handler style
-  (Hono is a near drop-in). Replace file storage: `knowledge.md` bundled as a static asset,
-  `messages.json` → Workers KV, `greeting.mp3` → R2 or KV.
-- The OpenRouter calls are plain `fetch` and port unchanged.
+Once live at `https://voice-receptionist-XXXX.onrender.com`, set
+`PUBLIC_RECEPTIONIST_URL` to that URL in the Vercel project env and redeploy the site —
+the widget only renders when that variable is set.
+
+Free-plan caveats:
+- Spins down when idle → the first request after a quiet period takes ~30-60s.
+  The greeting MP3 regenerates once per cold start (one TTS call, fractions of a cent).
+- **No persistent disk: `messages.json` is wiped on every spin-down/redeploy.** For a
+  personal site this may be fine short-term; to keep messages, switch the service to
+  `starter`, uncomment the `disk` + `MESSAGES_FILE` lines in `render.yaml`, and messages
+  land on the mounted disk at `/data/messages.json`.
+
+**Cloudflare Workers (alternative, not built):** Express doesn't run on Workers; the
+server would need porting to `fetch`-handler style (Hono is a near drop-in) and file
+storage replaced (knowledge → static asset, messages → KV, greeting → R2). The
+OpenRouter calls are plain `fetch` and port unchanged.
 
 ## 4. Customizing
 

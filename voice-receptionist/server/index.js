@@ -99,6 +99,9 @@ async function ensureGreeting() {
 // ---------- app ----------
 
 const app = express();
+// behind a reverse proxy (Render/Railway), req.ip must come from
+// X-Forwarded-For or every visitor shares the proxy's IP in the rate limiter
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '25mb' }));
 
 // CORS so the widget works when embedded on another origin

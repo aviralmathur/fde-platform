@@ -5,7 +5,10 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const MESSAGES_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), 'messages.json');
+// MESSAGES_FILE overrides the location so hosts with a persistent disk
+// (e.g. Render disk mounted at /data) can keep messages across deploys
+const MESSAGES_PATH =
+  process.env.MESSAGES_FILE || path.join(path.dirname(fileURLToPath(import.meta.url)), 'messages.json');
 
 // Find a balanced JSON object starting at `start` in `text`.
 function balancedJson(text, start) {

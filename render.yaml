@@ -1,0 +1,40 @@
+# Render blueprint for the AI receptionist backend.
+# The Astro site itself stays on Vercel — this deploys only voice-receptionist/.
+#
+# Deploy: Render dashboard → New → Blueprint → connect the fde-platform repo.
+# Render will prompt for OPENROUTER_API_KEY (sync: false) on first deploy.
+#
+# NOTE (free plan): the instance spins down when idle and has no persistent
+# disk, so captured messages (messages.json) are lost on every spin-down.
+# To keep them: switch plan to starter and uncomment the disk + MESSAGES_FILE
+# lines below.
+
+services:
+  - type: web
+    name: voice-receptionist
+    runtime: node
+    plan: free
+    rootDir: voice-receptionist
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    # disk:
+    #   name: receptionist-data
+    #   mountPath: /data
+    #   sizeGB: 1
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: google/gemini-2.5-flash-lite
+      - key: STT_MODEL
+        value: groq/whisper-large-v3-turbo
+      - key: TTS_MODEL
+        value: hexgrad/kokoro-82m
+      - key: TTS_VOICE
+        value: af_heart
+      - key: APP_URL
+        value: https://fdefieldguide.com
+      # - key: MESSAGES_FILE
+      #   value: /data/messages.json
