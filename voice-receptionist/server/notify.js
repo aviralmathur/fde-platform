@@ -8,13 +8,20 @@ export async function notifyByEmail(entry) {
   const to = process.env.NOTIFY_EMAIL;
   if (!key || !to) return false;
 
+  const payload = {
+    from: process.env.NOTIFY_FROM || 'Receptionist <onboarding@resend.dev>',
+    to: [to],
+    subject: `New message from ${entry.name} via your receptionist`,
+  };
+  // if the visitor left an email address, make Reply go straight to them
+  // (the From address is send-only and has no inbox)
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.contact)) payload.reply_to = entry.contact;
+
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.NOTIFY_FROM || 'Receptionist <onboarding@resend.dev>',
-      to: [to],
-      subject: `New message from ${entry.name} via your receptionist`,
+      ...payload,
       text:
         `Name:     ${entry.name}\n` +
         `Contact:  ${entry.contact}\n` +
