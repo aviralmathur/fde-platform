@@ -13,6 +13,12 @@ interface Props {
 const { title, description, fullTitle } = Astro.props;
 const docTitle = fullTitle ?? `${title} — ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+
+// AI receptionist voice widget (voice-receptionist/ at the repo root).
+// Rendered only when PUBLIC_RECEPTIONIST_URL is set (e.g. http://localhost:3000
+// in dev, the deployed backend URL in prod) — unset means no widget, so the
+// site never ships a script tag pointing at a dead backend.
+const receptionistUrl = (import.meta.env.PUBLIC_RECEPTIONIST_URL ?? '').replace(/\/$/, '');
 ---
 
 <!doctype html>
@@ -55,5 +61,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       <slot />
     </main>
     <SiteFooter />
+    {
+      receptionistUrl && (
+        <script is:inline src={`${receptionistUrl}/widget/widget.js`} data-backend={receptionistUrl} defer />
+      )
+    }
   </body>
 </html>

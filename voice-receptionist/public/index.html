@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Receptionist — local test page</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 60px auto; padding: 0 20px; color: #222; }
+    h1 { font-size: 1.6rem; }
+    p { line-height: 1.6; color: #555; }
+    code { background: #f2f2f7; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Voice Receptionist — test page</h1>
+  <p>This simulates your personal website. The widget is embedded with the single
+    script tag below and floats bottom-right. Click the mic button to open it,
+    hold <em>Hold to talk</em> to speak, or deny mic access to test the text fallback.</p>
+  <p><code>&lt;script src="/widget/widget.js" data-backend=""&gt;&lt;/script&gt;</code></p>
+
+  <script src="/widget/widget.js" data-backend="http://localhost:3000"></script>
+</body>
+</html>
