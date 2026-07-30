@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BuildCard from '../components/BuildCard.astro';
-import ContactBlock from '../components/ContactBlock.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
+import { site } from '../config';
 import { getBuilds, getPlaybooks } from '../lib/content';
 
 const builds = await getBuilds();
@@ -12,23 +13,53 @@ const fmt = (d: Date) =>
 ---
 
 <BaseLayout
-  title="Forward Deployed Engineer"
-  fullTitle="Aviral Mathur — Forward Deployed Engineer"
-  description="I work with CEOs and CXOs to build outcome-based AI systems that create enterprise value, and I publish how forward deployed engineering works — and why it's the career to build toward."
+  title="Forward deployed engineering"
+  fullTitle={`${site.platform} — ${site.tagline}`}
+  description="A field guide to forward deployed engineering: what the work is, why it's becoming the essential technology career, and how to build the skill — shown through real builds and practitioner playbooks."
 >
-  <!-- Hero -->
+  <!-- Hero: the field, not the person -->
   <section class="section hero">
     <div class="shell">
-      <p class="eyebrow hero__eyebrow">Aviral Mathur — Forward Deployed Engineer</p>
+      <p class="eyebrow hero__eyebrow">Field guide</p>
       <h1 class="hero__headline">
-        I build production AI tools and publish what I learn shipping them.
+        Forward deployed engineering is becoming the essential career in
+        technology.
       </h1>
       <p class="hero__support">
-        I work with CEOs and CXOs to turn AI vision into outcome-based systems
-        that create real enterprise value — and I publish how the work is done,
-        because forward deployed engineering is the career most technologists now
-        need to build toward.
+        A forward deployed engineer embeds where the problem actually lives —
+        owning the outcome, not just the deliverable, and shipping until it holds.
+        As AI grows more capable, that&rsquo;s the work that compounds. This is a
+        field guide to the craft: real builds that show what it looks like, and
+        playbooks on how to build the skill.
       </p>
+      <div class="hero__actions mono">
+        <a href="/playbooks" class="hero__cta hero__cta--primary">Start with the playbooks →</a>
+        <a href="/builds" class="hero__cta">See the builds</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why this exists: the core motivation for the platform -->
+  <section class="section" id="why">
+    <div class="shell why">
+      <p class="eyebrow">Why this exists</p>
+      <div class="why__body">
+        <p>
+          Becoming a forward deployed engineer isn&rsquo;t an incremental skill
+          upgrade — it&rsquo;s a fundamental change in how a technologist works.
+          The traditional IT model — take a spec, hand back a deliverable, own none
+          of the outcome — trains the wrong instincts for it. For anyone building
+          toward this work, that model isn&rsquo;t just unhelpful; it&rsquo;s
+          detrimental.
+        </p>
+        <p>
+          And as AI absorbs more of the write-code-to-spec work, there may be no
+          durable technology career for most people that isn&rsquo;t some form of
+          forward deployed engineering: sitting with the problem, owning the
+          outcome, shipping the thing. This platform exists to make that path
+          legible — to show what the work is, and how to grow into it.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -39,17 +70,19 @@ const fmt = (d: Date) =>
         <h2 class="section-head__title">Builds</h2>
         <a href="/builds" class="section-head__link mono">All builds →</a>
       </div>
+      <p class="section-intro">
+        Production tools, each shown in full — the problem, the constraint that
+        made it hard, the one architecture decision that mattered, and what&rsquo;s
+        still unfinished. What the work looks like in practice.
+      </p>
 
       {
         builds.length === 0 ? (
           <div class="empty">
             <p class="empty__line">
-              First builds are being prepared for release. Watch this space — or
-              write to me.
+              The first builds are being prepared for release. In the meantime, the
+              <a href="/playbooks"> playbooks</a> cover the craft.
             </p>
-            <div class="empty__contact">
-              <ContactBlock variant="compact" />
-            </div>
           </div>
         ) : (
           <div class="build-grid" data-reveal>
@@ -69,6 +102,10 @@ const fmt = (d: Date) =>
         <h2 class="section-head__title">Playbooks</h2>
         <a href="/playbooks" class="section-head__link mono">All playbooks →</a>
       </div>
+      <p class="section-intro">
+        Field notes on the craft: how the role actually works, the architecture
+        traps to avoid, and how to build a career doing it.
+      </p>
 
       <ul class="pb-list" role="list">
         {
@@ -91,11 +128,22 @@ const fmt = (d: Date) =>
     </div>
   </section>
 
-  <!-- Contact -->
-  <section class="section" id="contact">
-    <div class="shell contact-section">
-      <p class="eyebrow">Contact</p>
-      <ContactBlock variant="full" />
+  <!-- Newsletter -->
+  <section class="section" id="subscribe">
+    <div class="shell">
+      <NewsletterSignup variant="full" />
+    </div>
+  </section>
+
+  <!-- Behind the guide: single quiet pointer to the person + contact -->
+  <section class="section" id="behind">
+    <div class="shell behind">
+      <p class="eyebrow">Behind the guide</p>
+      <p class="behind__body">
+        Written and maintained by {site.name}, a forward deployed engineer building
+        AI systems with enterprises.{' '}
+        <a href="/about" class="behind__link">Who&rsquo;s behind it, and how to reach me →</a>
+      </p>
     </div>
   </section>
 </BaseLayout>
@@ -108,16 +156,64 @@ const fmt = (d: Date) =>
     margin-bottom: var(--space-m);
   }
   .hero__headline {
-    max-width: 20ch;
+    max-width: 24ch;
     font-size: var(--step-4);
     line-height: 1.05;
   }
   .hero__support {
     margin-top: var(--space-l);
-    max-width: 54ch;
+    max-width: 58ch;
     font-size: var(--step-1);
     color: var(--text-muted);
     line-height: 1.5;
+  }
+  .hero__actions {
+    margin-top: var(--space-l);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    font-size: var(--step--1);
+  }
+  .hero__cta {
+    display: inline-block;
+    padding: var(--space-2xs) var(--space-m);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+  .hero__cta:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .hero__cta--primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+  }
+  .hero__cta--primary:hover {
+    filter: brightness(1.06);
+    color: var(--accent-contrast);
+  }
+
+  /* Why this exists — the motivation, given room to breathe. */
+  .why__body {
+    max-width: var(--measure);
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+  .why__body > * + * {
+    margin-top: var(--space-m);
+  }
+
+  .section-intro {
+    max-width: 60ch;
+    margin-top: calc(-1 * var(--space-s));
+    margin-bottom: var(--space-l);
+    color: var(--text-muted);
   }
 
   .section-head {
@@ -213,10 +309,16 @@ const fmt = (d: Date) =>
     font-size: var(--step--1);
   }
 
-  .contact-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
+  .behind__body {
+    max-width: 60ch;
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+    color: var(--text-muted);
+  }
+  .behind__link {
+    display: inline-block;
+    margin-top: var(--space-2xs);
+    color: var(--accent);
   }
 
   /* Subtle reveal on the builds grid only. Respects reduced-motion. */

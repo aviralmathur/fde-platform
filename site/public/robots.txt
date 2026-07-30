@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://aviralmathur.dev/sitemap-index.xml
+Sitemap: https://fdefieldguide.com/sitemap-index.xml

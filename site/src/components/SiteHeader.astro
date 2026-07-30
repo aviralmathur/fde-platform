@@ -1,6 +1,5 @@
 ---
 import { site } from '../config';
-import ContactBlock from './ContactBlock.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const nav = [
@@ -15,9 +14,9 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
 
 <header class="site-header">
   <div class="shell site-header__inner">
-    <a href="/" class="brand" aria-label={`${site.name} — home`}>
-      <span class="brand__name">{site.name}</span>
-      <span class="brand__role mono">{site.role}</span>
+    <a href="/" class="brand" aria-label={`${site.platform} — home`}>
+      <span class="brand__name">{site.platform}</span>
+      <span class="brand__role mono">Forward deployed engineering</span>
     </a>
 
     <nav class="site-nav" aria-label="Primary">
@@ -39,7 +38,6 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     </nav>
 
     <div class="site-header__aside">
-      <ContactBlock variant="compact" class="site-header__contact" />
       <ThemeToggle />
     </div>
   </div>
@@ -118,12 +116,6 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     gap: var(--space-m);
   }
 
-  /* The email link is enough in the header on smaller widths. */
-  @media (max-width: 60rem) {
-    .site-header__contact {
-      display: none;
-    }
-  }
   @media (max-width: 34rem) {
     .site-header__inner {
       gap: var(--space-s);
