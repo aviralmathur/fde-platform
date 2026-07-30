@@ -1,0 +1,19 @@
+{
+  "name": "voice-receptionist",
+  "version": "1.0.0",
+  "description": "Voice-based AI receptionist web widget (turn-based, REST, OpenRouter).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "ws": "^8.21.1"
+  }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Receptionist — localhost test</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        margin: 0; color: #1c2430; background: #f6f8fa; line-height: 1.55;
+      }
+      .wrap { max-width: 720px; margin: 0 auto; padding: 56px 24px 120px; }
+      h1 { font-size: 28px; margin: 0 0 6px; }
+      .lede { color: #57606a; font-size: 16px; margin: 0 0 28px; }
+      .card { background: #fff; border: 1px solid #e3e8ec; border-radius: 12px; padding: 20px 22px; margin: 18px 0; }
+      code { background: #eef1f3; padding: 2px 6px; border-radius: 5px; font-size: 13px; }
+      ol { padding-left: 20px; } li { margin: 6px 0; }
+      .hint { color: #57606a; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>AI Receptionist — test page</h1>
+      <p class="lede">This page embeds the widget exactly the way your real site will. Look for the round button in the bottom-right corner.</p>
+
+      <div class="card">
+        <strong>Try this:</strong>
+        <ol>
+          <li>Click the floating button to open the receptionist.</li>
+          <li>Hold the mic button and ask a question (or type in the text box).</li>
+          <li>Leave a message: give a name, a contact, and a note — it should be saved to <code>server/messages.json</code>.</li>
+        </ol>
+        <p class="hint">Mic capture needs <code>http://localhost</code> (a secure context). If you deny mic permission, the widget switches to a type-only mode automatically.</p>
+      </div>
+
+      <div class="card">
+        <strong>Embed snippet</strong> (what you'll paste on your own site):
+        <pre style="overflow:auto"><code>&lt;script src="http://localhost:3000/widget.js" data-backend="http://localhost:3000"&gt;&lt;/script&gt;</code></pre>
+      </div>
+    </div>
+
+    <!-- The widget. On your real site, point data-backend at your deployed server. -->
+    <script src="/widget.js" data-backend=""></script>
+  </body>
+</html>

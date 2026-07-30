@@ -1,0 +1,8 @@
+node_modules/
+.env
+# Captured messages (contains visitor PII) — never commit.
+server/messages.json
+# Cached greeting audio, generated at startup.
+public/greeting.mp3
+npm-debug.log*
+.DS_Store
