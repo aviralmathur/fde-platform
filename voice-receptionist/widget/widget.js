@@ -117,14 +117,13 @@
   var history = [];          // [{role, content}]
   var opened = false;        // has the panel been opened at least once
   var busy = false;          // a turn is in flight
-  var recording = false;
+  var micState = 'idle';     // 'idle' | 'starting' | 'recording' (click-to-toggle)
   var conversationDone = false;
   var micSupported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   var stream = null;
   var recorder = null;
   var chunks = [];
   var currentAudio = null;
-  var keyHeld = false;
 
   // ---- Build DOM ------------------------------------------------------------
   var hostEl = document.createElement('div');
@@ -153,9 +152,9 @@
       '<div class="ar-status"></div>' +
       '<div class="ar-controls">' +
         '<div class="ar-mic-row">' +
-          '<button class="ar-mic" aria-label="Hold to talk">' + ICONS.mic + '</button>' +
+          '<button class="ar-mic" aria-label="Click to talk">' + ICONS.mic + '</button>' +
         '</div>' +
-        '<div class="ar-mic-hint">Hold to talk, release to send</div>' +
+        '<div class="ar-mic-hint">Click to talk, click again to send</div>' +
         '<div class="ar-text-row">' +
           '<input type="text" placeholder="…or type your message" aria-label="Type your message" />' +
           '<button class="ar-send">Send</button>' +
@@ -323,10 +322,22 @@
     return 'webm';
   }
 
+  // Click-to-toggle: 1st click starts recording, 2nd click stops & sends.
+  function toggleMic() {
+    if (conversationDone || !micSupported) return;
+    if (busy) { setStatus('One moment — still finishing the last reply…'); return; }
+    if (micState === 'recording') { stopRecording(); return; }
+    if (micState === 'starting') { micState = 'idle'; return; } // cancel a pending start
+    startRecording();
+  }
+
   function startRecording() {
-    if (recording || busy || conversationDone || !micSupported) return;
+    micState = 'starting';
+    setStatus('Starting microphone…');
     navigator.mediaDevices.getUserMedia({ audio: true })
       .then(function (s) {
+        // User may have clicked again to cancel while permission was pending.
+        if (micState !== 'starting') { s.getTracks().forEach(function (t) { t.stop(); }); return; }
         stream = s;
         var mime = pickMime();
         chunks = [];
@@ -336,8 +347,7 @@
           stopStream();
           var blob = new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' });
           if (blob.size < 800) { // essentially silence / too short
-            setStatus('That was too short — hold the button while you speak.');
-            micBtn.classList.remove('ar-recording');
+            setStatus('That was too short — click the mic, speak, then click again to send.');
             return;
           }
           blobToBase64(blob).then(function (b64) {
@@ -345,19 +355,22 @@
           });
         };
         recorder.start();
-        recording = true;
+        micState = 'recording';
         micBtn.classList.add('ar-recording');
-        setStatus('Listening…');
+        setStatus('Listening… click the mic again to send');
       })
       .catch(function () {
+        micState = 'idle';
+        micBtn.classList.remove('ar-recording');
         disableMic('Microphone unavailable — you can type your message instead.');
       });
   }
 
   function stopRecording() {
-    if (!recording) return;
-    recording = false;
+    if (micState !== 'recording') { micState = 'idle'; return; }
+    micState = 'idle';
     micBtn.classList.remove('ar-recording');
+    setStatus('Transcribing…');
     try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (e) { stopStream(); }
   }
 
@@ -411,18 +424,9 @@
   launcher.addEventListener('click', openPanel);
   closeBtn.addEventListener('click', closePanel);
 
-  // Push-to-talk: hold (pointer) to record, release to send.
-  micBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); startRecording(); });
-  micBtn.addEventListener('pointerup', function (e) { e.preventDefault(); stopRecording(); });
-  micBtn.addEventListener('pointerleave', function () { stopRecording(); });
-  micBtn.addEventListener('pointercancel', function () { stopRecording(); });
-  // Keyboard accessibility: Space/Enter to hold-talk.
-  micBtn.addEventListener('keydown', function (e) {
-    if ((e.key === ' ' || e.key === 'Enter') && !keyHeld) { keyHeld = true; e.preventDefault(); startRecording(); }
-  });
-  micBtn.addEventListener('keyup', function (e) {
-    if (e.key === ' ' || e.key === 'Enter') { keyHeld = false; e.preventDefault(); stopRecording(); }
-  });
+  // Click-to-toggle: click to start, click again to send. Robust across
+  // browsers/devices (no pointer-capture or hold-release edge cases).
+  micBtn.addEventListener('click', function (e) { e.preventDefault(); toggleMic(); });
 
   function submitText() {
     var v = textInput.value.trim();
