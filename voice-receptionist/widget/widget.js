@@ -35,12 +35,11 @@
     '.vr-status { text-align: center; font-size: 12px; color: #666; padding: 4px 0; min-height: 20px; background: #f7f7fb; }',
     '.vr-status.active { color: #4f46e5; font-weight: 600; }',
     '.vr-controls { padding: 10px 12px; border-top: 1px solid #ececf4; background: #fff; display: flex; align-items: center; gap: 8px; }',
-    '.vr-talk { flex: 1; border: none; border-radius: 10px; background: #4f46e5; color: #fff; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; display: flex; align-items: center; justify-content: center; gap: 8px; }',
+    '.vr-talk { flex: none; width: 46px; height: 42px; border: none; border-radius: 10px; background: #4f46e5; color: #fff; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; display: flex; align-items: center; justify-content: center; }',
     '.vr-talk.recording { background: #dc2626; }',
     '.vr-talk:disabled { background: #b8b8cf; cursor: default; }',
-    '.vr-talk svg { width: 17px; height: 17px; }',
-    '.vr-textrow { flex: 1; display: none; gap: 8px; }',
-    '.vr-textrow.on { display: flex; }',
+    '.vr-talk svg { width: 20px; height: 20px; }',
+    '.vr-textrow { flex: 1; display: flex; gap: 8px; }',
     '.vr-textrow input { flex: 1; border: 1px solid #d6d6e4; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; }',
     '.vr-textrow input:focus { border-color: #4f46e5; }',
     '.vr-send { border: none; border-radius: 10px; background: #4f46e5; color: #fff; padding: 0 16px; font-size: 14px; font-weight: 600; cursor: pointer; }',
@@ -73,13 +72,13 @@
   root.className = 'vr-root';
   root.innerHTML =
     '<div class="vr-panel" part="panel">' +
-    '  <div class="vr-header"><div><h3>Aviral’s receptionist</h3><small>Hold the button and speak</small></div>' +
+    '  <div class="vr-header"><div><h3>Aviral’s receptionist</h3><small>Hold the mic and speak, or type</small></div>' +
     '    <button class="vr-close" aria-label="Close">×</button></div>' +
     '  <div class="vr-log" aria-live="polite"></div>' +
     '  <div class="vr-status"></div>' +
     '  <div class="vr-controls">' +
-    '    <button class="vr-talk">' + MIC_SVG + '<span>Hold to talk</span></button>' +
-    '    <div class="vr-textrow"><input type="text" placeholder="Type your message…" maxlength="500">' +
+    '    <button class="vr-talk" title="Hold to talk" aria-label="Hold to talk">' + MIC_SVG + '</button>' +
+    '    <div class="vr-textrow"><input type="text" placeholder="Type or hold the mic…" maxlength="500">' +
     '      <button class="vr-send">Send</button></div>' +
     '  </div>' +
     '</div>' +
@@ -119,7 +118,6 @@
     if (textMode) return;
     textMode = true;
     talkBtn.style.display = 'none';
-    textRow.classList.add('on');
     if (reason) addMsg('note', reason);
   }
 
